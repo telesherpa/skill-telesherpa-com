@@ -1,7 +1,12 @@
-# Funding catalogue scope (`funding_catalog`, scope 91)
+# Fundingsherpa — funding catalogue scope (`funding_catalog`, scope 91)
 
 Read-only reference for agents that have been given access to the funding catalogue.
 It answers the question "what can I actually DO with this data, and what may I not claim".
+
+**The product is called Fundingsherpa.** Use that name in anything a human reads. The
+technical names stay as they are: the scope is `funding_catalog` in the database, the types
+are `fundingProgram` / `fundingCall` / `fundingCondition` / `sourceDocument`. Renaming them is
+not part of the naming decision.
 
 Measured 2026-12-01 against scope 91 (`funding_catalog`):
 
@@ -104,19 +109,78 @@ There are also two summary flags on programmes that agents should respect:
 `legalHintOnly` on conditions and `conditionsNote` on programmes mean "no actionable
 condition here, only legal text" — say so instead of inventing requirements.
 
+## The point: near misses, and a project you can still change
+
+A project almost never lands exactly inside a call. The usual failure is the filter: an agent
+asks "which call fits my project", gets nothing, and reports that there is no funding. The
+catalogue is built for the opposite question.
+
+**Count these before you answer anything.** 1.151 calls and 19.885 conditions mean the
+interesting information is in the conditions, not in the call titles. A project that fails one
+condition is not unfunded — it is *close*, and the condition tells you what would have to
+change.
+
+Work through it in this order:
+
+1. **Write the project down as facts, not wishes.** What is being done (technology, output),
+   where (country, region), by whom (legal form, size, sector), with whom (partners,
+   consortium), for how much, starting when, over how long. Six lines are enough; every line
+   is later matched against conditions.
+2. **Search broadly and on purpose.** Search by the subject matter, not by your constraints:
+   the technology (`Wasserstoff`, `Batterie`, `Wärmepumpe`), the activity (`Digitalisierung`,
+   `Qualifizierung`), the region word. Do **not** start with "only what fits" — that filter
+   removes exactly the calls you could grow into.
+3. **Read the conditions of every candidate.** For each call (`fundingCall`) and its programme
+   follow `hasCondition`. Each `fundingCondition` has a `conditionKind` — `applicant`,
+   `amount`, `rate`, `region`, `deadline`, `alliance`, `consortium`, `cofinancing`,
+   `stateAid`, `exclusion`, `evidence` … — and the sentence in `conditionText` plus the exact
+   `quote` from the source.
+4. **Classify, do not judge.** Per condition exactly one of: `met`, `not met`, `unknown`.
+   `unknown` is the normal case when no condition exists (see `conditionsNote`,
+   `legalHintOnly`); never turn silence into an assumption.
+5. **Name the blockers in the language of the project, not of the law.** "Consortium with at
+   least three independent partners from three countries" is a blocker; "alliance condition"
+   is not.
+6. **Then change the project, and say what it buys.** For every blocker, the smallest change
+   that removes it — one more partner, a lower eligible cost, a later start, a different
+   region, a different legal form, a co-financing share — and which calls that change opens.
+   Rank by the number of calls unlocked, not by the size of the budget.
+7. **Answer as a matrix, never as one recommendation.** Columns: call (`external_id`),
+   deadline, budget **with `budgetScope`**, conditions met / not met / unknown, and the one
+   change that would flip the "not met". A single "best call" hides the trade-off the
+   customer has to decide.
+
+The value is not the list of calls. It is the sentence "you miss this by one condition, and
+here is what closes the gap".
+
 ## Recipes
 
-Find programmes by theme:
+**`type` does not filter (measured 2026-12-01).** `onto_object_search` accepts the parameter
+but returns the same total with and without it, and the hits mix all four types. Do not build
+a workflow on it. Search with `q` only, then separate the hits yourself: the label carries the
+`external_id` — a call or programme shows `Land/<state>/<slug>` or `EU/<programme>`, a
+condition shows `amount:`, `applicant:`, `region:`, `deadline: … (cond:v2:…)`. Confirm each
+candidate with `onto_object_show` before you use it.
+
+Find programmes by theme (search, then pick the programme hits):
 
 ```json
-onto_object_search  {"q": "Wasserstoff", "type": "fundingProgram", "per_page": 20}
+onto_object_search  {"q": "Wasserstoff", "per_page": 20}
 ```
 
 Find calls for a theme and check what is still open:
 
 ```json
-onto_object_search  {"q": "battery", "type": "fundingCall", "per_page": 20}
+onto_object_search  {"q": "battery", "per_page": 20}
 onto_object_show    {"udid": "<udid>"}      // then read opensAt, deadline, callStatusEu
+```
+
+Find the conditions that decide whether a project fits — this is the near-miss search:
+
+```json
+onto_object_search  {"q": "Batterie", "per_page": 50}
+// keep the hits whose label starts with applicant: / amount: / region: / alliance:
+onto_object_show    {"udid": "<condition udid>"}   // conditionText, quote, valueNumber
 ```
 
 Read one call completely (properties plus its conditions):
