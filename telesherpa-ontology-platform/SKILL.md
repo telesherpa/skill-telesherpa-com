@@ -1,7 +1,7 @@
 ---
 name: telesherpa-ontology-platform
 description: Onboard agents on the Telesherpa Ontology Platform.
-version: 1.12.0
+version: 1.12.1
 author: Telesherpa
 license: MIT
 platforms: [linux, macos, windows]
@@ -391,6 +391,12 @@ via `POST /onto/object/counter`. The proof is in the action log. These routes ar
 ## Features (detailed references)
 
 Every feature has its own detailed reference under `references/features/`:
+
+- **Funding catalogue (read access)** — a scope of 2.530 programmes, 1.151 calls and 19.885
+  conditions from the German Förderdatenbank and the EU Funding & Tenders portal. Read
+  `references/funding-catalog.md` **before** answering any funding question: it names the
+  four object types, the fields, the query recipes and the rules about what you must not
+  claim (`budgetScope`, `mergedInto`, empty `topicCodes`, totals).
 
 - **Industry solution: shift planning** — the same platform, built once for restaurants and
   other shift-based businesses: three scopes (master data, planning, team), shifts from
