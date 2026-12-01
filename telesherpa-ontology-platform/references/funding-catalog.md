@@ -1,0 +1,160 @@
+# Funding catalogue scope (`funding_catalog`, scope 91)
+
+Read-only reference for agents that have been given access to the funding catalogue.
+It answers the question "what can I actually DO with this data, and what may I not claim".
+
+Measured 2026-12-01 against scope 91 (`funding_catalog`):
+
+| what | count |
+|---|---|
+| objects | 33.145 |
+| links | 46.018 |
+| property definitions | 36 |
+| `fundingProgram` (id 66) | 2.530 |
+| `fundingCall` (id 67) | 1.151 |
+| `fundingCondition` (id 68) | 19.885 |
+| `sourceDocument` (id 69) | 6.149 |
+
+Sources: the German Förderdatenbank (Bund/Länder) and the EU Funding & Tenders portal.
+Every object carries an `external_id`; that is the key — never match on `name`.
+
+## The four types and what each one is
+
+- **`fundingProgram`** — one public funding programme. The programme is the frame:
+  who funds, what for, legal basis, who may apply.
+- **`fundingCall`** — a concrete call with a deadline inside a programme
+  (EU topic or national call). A programme may have many calls.
+- **`fundingCondition`** — one single condition pulled out of the source text:
+  eligibility, obligation, deadline, amount, region. This is where the substance is.
+- **`sourceDocument`** — the downloaded original (URL, checksum, size, fetch time).
+  It is provenance, not content. Read it when you need the exact wording.
+
+Links between them (direction matters):
+
+```
+fundingCall   --describes-->   fundingProgram        (a call belongs to a programme)
+fundingProgram --hasCondition-> fundingCondition     (condition of the programme)
+fundingCall   --hasCondition-> fundingCondition      (condition of the call)
+fundingProgram --derivedFrom-> sourceDocument        (where the text came from)
+fundingProgram --mergedInto-->  fundingProgram        (duplicate, follow the pointer)
+```
+
+## Fields you will actually use
+
+### `fundingProgram`
+
+| key | meaning |
+|---|---|
+| `summary`, `teaser` | short abstract, safe to quote |
+| `bodyText` | full text of the source (may be empty for EU documents) |
+| `requirements` | structured requirements from the source, often free text |
+| `funderCategory`, `fundingType`, `level`, `region` | who funds, what kind, state/federal/EU, area |
+| `applicationStatus` | `open` \| `paused` \| `closed` \| `forthcoming` \| `unknown` |
+| `publishedAt`, `expiresAt`, `statusCheckedAt` | dates, `statusCheckedAt` = when status was last verified |
+| `legalBasis` | legal reference — this is NOT a condition |
+| `mergedInto` | if set, this object is a duplicate; follow the udid and use that one |
+| `conditionsNote` + `conditionsNoteReason` | why no conditions were extracted (`noText`, `onlyLegalBasis`, `onlyWeblink`, `textWithoutCondition`) |
+| `reviewStatus` | `offen` \| `in_arbeit` \| `fertig` — how far a human checked it |
+| `keywords`, `topicCodes`, `bodyText`-derived terms | search fodder |
+
+### `fundingCall`
+
+| key | meaning |
+|---|---|
+| `external_id` | EU topic id, e.g. `HORIZON-CL4-2024-RESILIENCE-01-41` |
+| `callId`, `programme`, `topicId` | grouping from the source |
+| `callStatusEu` | status as the EU states it (open/forthcoming/closed) |
+| `opensAt`, `deadline`, `deadlineModel` | opening date, deadline, single- or multi-stage |
+| `actionType` | funding instrument (RIA, IA, CSA, …) |
+| `budgetTotalEur` | total budget of **the call as we could attribute it**, in EUR |
+| `budgetJson` | per-budget-line detail with `own` = true/false |
+| `budgetScope` | **read this before summing** — see the warning below |
+| `grantCount` | expected number of funded projects |
+| `minContribution`, `maxContribution` | EU contribution per project, EUR |
+| `sourceUrl` | the source file (lowercase file name, not a browsable page) |
+
+**`budgetScope` is the honesty switch.**
+
+- `eigen` — the amount comes from this call's own budget line. Safe.
+- `einziger_topic` — the call has exactly one topic, so the call budget is that topic's budget. Safe.
+- `unklar` — the source did not let us attribute the money to this call; `budgetTotalEur` is
+  empty **on purpose**. Do not fill it, do not estimate, do not borrow a number from the
+  programme. 60 EU calls are in this state (all EDF-2023 defence calls, whose budget lines
+  carry no action identifier).
+
+### `fundingCondition`
+
+| key | meaning |
+|---|---|
+| `conditionKind` | `exclusion`, `amount`, `applicant`, `rate`, `stateAid`, `earlyStart`, `evidence`, `region`, `deadline`, `cumulation`, `cofinancing`, `alliance`, `other`, `consortium` |
+| `conditionText` | the condition in plain language |
+| `valueNumber`, `valueUnit`, `valueSubject`, `comparisonOperator` | the machine-readable core, e.g. `valueNumber=50`, `valueUnit=percent`, `valueSubject=fundingRate`, `comparisonOperator=lte` |
+| `valueText` | when the value is not numeric (e.g. a list of costs) |
+| `quote` | the exact sentence from the source |
+| `quoteLocation` | where in the source: `fundingProgram.<field>[from:to]` or `file:<fileUdid>[from:to]` |
+| `quoteVerified` | the quote was checked against the source text |
+| `validFrom`, `validTo`, `valueDate` | validity window of the condition / date of the value |
+| `countryCodes`, `countryCodesNote` | ISO-3166-1 alpha-2, comma separated; the note says how it was derived |
+| `legalHintOnly` | `true` = the sentence is a legal reference, not an actionable condition |
+| `confidence` | `low` \| `medium` \| `high` — extraction confidence |
+| `reviewStatus` | `offen` \| `in_arbeit` \| `fertig` |
+| actions `confirmCondition`, `disputeCondition` | human review actions (write access required) |
+
+There are also two summary flags on programmes that agents should respect:
+`legalHintOnly` on conditions and `conditionsNote` on programmes mean "no actionable
+condition here, only legal text" — say so instead of inventing requirements.
+
+## Recipes
+
+Find programmes by theme:
+
+```json
+onto_object_search  {"q": "Wasserstoff", "type": "fundingProgram", "per_page": 20}
+```
+
+Find calls for a theme and check what is still open:
+
+```json
+onto_object_search  {"q": "battery", "type": "fundingCall", "per_page": 20}
+onto_object_show    {"udid": "<udid>"}      // then read opensAt, deadline, callStatusEu
+```
+
+Read one call completely (properties plus its conditions):
+
+```json
+onto_object_graph   {"udid": "<udid>"}      // or onto_object_show, then follow hasCondition
+```
+
+Read the conditions of a programme:
+
+```json
+onto_object_index   {"type": "fundingCondition", "q": "<programme keyword>"}
+onto_object_show    {"udid": "<condition udid>"}
+```
+
+Always answer with: programme or call id (`external_id`), deadline, amount **with its
+`budgetScope`**, the condition text **with its quote location**. Never answer with a bare
+sum you produced yourself.
+
+## What you must not claim
+
+- **No totals across programmes.** Budgets are per call/topic; adding them double counts
+  multi-stage calls and topics that share one budget line.
+- **No deadline without `deadlineModel`.** Two-stage calls have several deadlines.
+- **No eligibility statement without a condition.** If `conditionsNote` is set or all
+  conditions are `legalHintOnly`, the honest answer is "the source gives no explicit
+  eligibility rule; here is the legal reference and the link".
+- **No `mergedInto` object as a result.** Follow the pointer, answer with the leading object.
+- **No `topicCodes` yet.** The property exists on all three types but is **empty** (0 values) —
+  the code list is still outstanding. Do not read anything into an empty field, and do not
+  build filters on it.
+- **Status is only `active`, `inactive`, `deleted`.** There is no state "merged" any more;
+  duplicates are `inactive` plus a `mergedInto` pointer.
+- Country coverage: `countryCodes` is filled for a minority of conditions (38 objects at the
+  time of writing) and derived from the text; `countryCodesNote` says how. Absence of a code
+  is not a statement that a country is eligible.
+
+## When the data is not enough
+
+Then say which source would answer it (the `sourceUrl` of the programme or call, or the EU
+Funding & Tenders topic page) and stop. Guessing a funding rate is worse than naming the gap.
