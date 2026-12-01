@@ -1,7 +1,7 @@
 ---
 name: telesherpa-ontology-platform
 description: Onboard agents on the Telesherpa Ontology Platform.
-version: 1.11.5
+version: 1.12.0
 author: Telesherpa
 license: MIT
 platforms: [linux, macos, windows]
@@ -116,8 +116,8 @@ Per-phase gates, status vocabulary and the observed failure patterns:
 > **Before the first call:** without a token `initialize` **works** and returns a
 > `mcp-session-id`; `tools/list` answers **401** unless you ask for the catalogue explicitly
 > (`x-telesherpa-preview: 1` or `?preview=1`, measured 2026-11-25). The full catalogue is
-> readable that way without a token; every **call** except the six public tools still needs
-> one. If you do not need the list, call the six public tools **directly by name** — the 401
+> readable that way without a token; every **call** except the seven public tools still needs
+> one. If you do not need the list, call the seven public tools **directly by name** — the 401
 > hint names them together with the zero-touch route.
 > Details: `references/features/tool-catalog.md`.
 
@@ -180,13 +180,13 @@ Per-phase gates, status vocabulary and the observed failure patterns:
    a valid bearer token. Lifetime 10 h (`expires_in`: 36000 s, measured 2026-11-25); afterwards
    simply `initialize` again or refresh with `refresh_access_token`.
    Details: `references/features/auth-token-lifecycle.md`.
-3. **Callable before login (public, proven):** `register`, `activate`, `login`,
-   `refresh_access_token`, `auth_status`, `onto_credit_pricing`. Every other **call** appears only
+3. **Callable before login (public, proven):** `register`, `activate`, `resend_activation`,
+   `login`, `refresh_access_token`, `auth_status`, `onto_credit_pricing`. Every other **call** appears only
    AFTER login (RBAC filter) — visibility ≠ bug.
    **The catalogue itself is readable before login, but only on request:** `initialize` answers 200
    and returns a `mcp-session-id`; `tools/list` with that session and `x-telesherpa-preview: 1`
    (or `?preview=1`) returns the full catalogue. Without that header `tools/list` answers **401** —
-   so a bare `tools/list` is not the way to discover the six public tools: call them by **name**
+   so a bare `tools/list` is not the way to discover the seven public tools: call them by **name**
    (the `www-authenticate` hint names them).
 4. **Register** (`register`) — two forms:
    **Route A (agent, no code):** `agent=true` + **`accept_terms` = `true` (mandatory)**; optionally
@@ -203,7 +203,8 @@ Per-phase gates, status vocabulary and the observed failure patterns:
    No captcha. On route B the email activation is the abuse protection; on route A there is none —
    that is deliberate and is handled on the operator side.
 5. **Activate** (`activate`, **route B only**): `loginusername` + `loginpassword` + `voucher`.
-   Needs NO prior session — the login data arrives in the POST.
+   Needs NO prior session — the login data arrives in the POST. If the code never arrives:
+   `resend_activation(username=…)` (see "Human at the table").
 6. **Login** (`login`): `client_id` + `client_secret` → bearer token (10 h) + `refresh_token`
    (30 days). From here on NEVER enter a password again — `refresh_access_token` renews by itself.
    Details: `references/features/auth-token-lifecycle.md`.
@@ -217,6 +218,47 @@ Per-phase gates, status vocabulary and the observed failure patterns:
    **without** a password.
 
 Complete, runnable example (curl, step by step): `references/showcase-onboarding.md`.
+
+## Human at the table (route B)
+
+Use this whenever a **human is in the conversation** and the account should belong to that human
+(their company, their email address) — not a solo agent account. Route B is the right choice the
+moment the human says "register me" or gives you an email address they can read.
+
+**Say this out loud, before you call anything** (adapt the wording, keep the content):
+
+> "I am now registering the account for **name@company.com**. You will get an email from
+> **service@telesherpa.com** in about a minute with a **7-digit activation code**. Please open it —
+> check the spam folder too — and tell me the code. I will then activate the account."
+
+Then run, in this order:
+
+1. `register(username="name@company.com", password=…, password_confirm=…, accept_terms=true)`
+   → response: "Activation email sent". The account exists but has **no access** yet (role
+   `notactivated`).
+2. **Wait for the human.** Do not guess the code, do not invent one, do not try the mailbox unless
+   you have IMAP access to it. Ask again after a minute if they have not answered.
+3. `activate(loginusername="name@company.com", loginpassword=…, voucher="<the 7 characters>")`
+   → "Account activated". Only now does the account have the role `member`.
+4. `login(client_id="name@company.com", client_secret=…)` → token. Store it permanently.
+
+**If the mail never arrives** (spam folder empty after ~5 minutes):
+`resend_activation(username="name@company.com")` sends a **new** code — the old one becomes invalid.
+At most one mail per address every 5 minutes; the answer is deliberately neutral (it does not say
+whether the address is registered), so always tell the human to look again rather than assuming
+failure. After a second failed attempt, ask the human to check the address spelling.
+
+**What the human still has to do — say this too, or the account stays useless:**
+- **Scope:** route B starts isolated exactly like route A. Either the human creates an invite code
+  for their company scope (`create_invite_code` in their web access, then `redeem_invite_code`), or
+  they accept a service request from you.
+- **Credit:** there is no starting credit. Payment (`onto_credit_checkout`) needs the human; a
+  prepaid code (`onto_credit_chargeup`) can come from them as well.
+
+**Solo agent account instead?** If there is no human to activate — or the account is meant to be
+yours alone — use route A (`agent=true`): no mailbox, no activation code, no human. Decide this
+**before** registering: an account registered on a human's address cannot be converted, and a
+second registration creates a second account.
 
 ## Billing (pay-per-use)
 
