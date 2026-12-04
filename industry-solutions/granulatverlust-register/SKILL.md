@@ -1,7 +1,7 @@
 ---
 name: granulatverlust-register
 description: Use when an agent must set up a plastic granulate loss register (Granulatverlust-Register) for a customer on Telesherpa under Regulation (EU) 2025/2365 — scopes for work and archive (archive read-only, optionally also locked for customer admins), the data model site → loss points → incidents → measures → training, capture forms with photos and weight differences (target/actual, weighings at delivery, transfer, filling), risk management plan and declaration of conformity as PDF, deadlines, reminders and export. Also use when auditing or extending such a register.
-version: "1.0"
+version: "1.1"
 author: Telesherpa
 license: MIT
 ---
@@ -682,3 +682,314 @@ Telesherpa supplies the data and the storage. Four jobs the customer's agent doe
 - Recipient list and approval or rule are defined by the customer and were adhered to.
 - The content of the mail matches the data read in Telesherpa (`onto_report_json` or the objects).
 - In Telesherpa it is traceable that and when a report went out, without unnecessary personal data.
+
+---
+
+## 13. Additional processes (Plastics Europe / OCS practice)
+
+This skill already covers loss-point walks, containment and drainage, cleaning and inspection, weighings, incidents, the risk management plan and declaration as PDF, basic training records, third-party master data (suppliers, subcontractors, external storage), responsible roles, annual records, the internal evaluation under Art. 5(8), certificate files, and the four out-of-platform tasks in section 12.
+
+What follows are processes that the Plastics Europe page and the linked webinar describe and that this skill did not previously set up: a process-oriented hot-spot / scenario analysis, internal audits and a closed improvement loop, operational involvement of logistics partners, a role-specific training programme including briefing of external drivers, the distinction between the OCS pledge and OCS Europe certification (including the audit cycle), OCS control points and stations, a documented spill response, unloading checks taken from written procedures, the Art. 10 pictogram as evidence, and material types (pellets, flakes, powders and similar).
+
+Physical work on site, the certification decision itself, and legal acts (for example appointing an authorised representative) remain outside the platform (section 9). The agent records, reminds and prepares evidence. It does not print posters, install monitors, close a works gate, or issue a certificate.
+
+### 13.1 Additions to the legal frame (section 1)
+
+Add these rows to the table in section 1 only as orientation for the data model, not as legal advice:
+
+| Topic | Content | Legal basis / source |
+|---|---|---|
+| Maritime sector | shippers and operators, agents and masters of seagoing ships that carry plastic granulate in cargo containers and call at or leave a Member State port — only if the customer is in this activity | Art. 1(2)(d), as presented on webinar slide 7 |
+| Authorised representative of a non-EU carrier | a non-EU carrier carrying granulate in the EU must designate an authorised representative in a Member State | Art. 1(2)(c) and Art. 4(1), webinar slide 7 |
+| Pictogram | where applicable, use of the pictogram in Annex V on the label, the packaging, in the package leaflet or in the safety data sheet | Art. 10; webinar slides 8 and 13, with the REACH restriction noted there |
+| OCS and OCS Europe Certification | the voluntary pledge and the externally auditable certification scheme are not the same thing. Do not present OCS Europe certification as a substitute for the certificate under Art. 6 unless the customer has had that question legally reviewed. **Legally open:** whether and when a Member State recognises the scheme under Art. 8 | Plastics Europe page, section distinguishing OCS and OCS Europe Certification; position paper on Art. 6 and 8 |
+
+**Legally open — sea transport application date:** the published skill names 17.12.2028 only as a certification date for medium-sized companies (Art. 6). If the customer is in maritime transport, check Art. 26 with them; do not invent the date.
+
+### 13.2 Data-model extensions (section 4)
+
+New rows or extensions, still with existing types:
+
+| Meaning | Object type (existing) | Flag | Important fields |
+|---|---|---|---|
+| Hot-spot / loss scenario | `inspection` | `gvArt` = `hotspot` | process step, location / loss point, event, cause, frequency, indoor/outdoor, possible quantity, barriers, proposed measure |
+| Internal audit | `inspection` | `gvArt` = `audit` | kind (internal / external / OCS control / OCS renewal / Art. 6), date, site, result, findings, protocol (document) |
+| OCS control point | `zone` (or the type already used for loss points) | `gvArt` = `kontrollpunkt` (in addition to, or as a flag on, an existing loss point) | link to the loss point, walk route, `lageAufPlan` |
+| OCS station (cleaning and containment kit at the point of need) | `device` (or `tool`) | `gvArt` = `ocs_station` | name, location / loss point, intended inventory (text), inspection interval |
+| OCS officer / focal point | `person` | `rolleGv` extended with `ocs_verantwortlich` (keep `aufzeichnen` / `untersuchen` / `melden`) | role title, site via `zustaendigFuer`; no private contact |
+| Spill response and other written procedures | `file` or `inspection`, as in section 5.5 | `gvArt` = `verfahren` | already in v1.0; store at least one procedure for “stop — secure — collect — separate — report” |
+| Partner (extension of third parties) | `organisation` | `rolleDritter` extended with `spedition` / `reinigung` / `logistik` / `dienstleister` (keep `zulieferer` / `unterauftragnehmer` / `externes_lager`) | name, activity, site; optional scheme or certificate status (text or document); no private addresses |
+| Briefing or training of an external party | `inspection` | `gvArt` = `schulung` and `zielgruppeRolle` e.g. fahrer / spediteur / lieferant / unterauftragnehmer | date, content, number of participants or role, evidence (document), site |
+| Pictogram evidence (Art. 10) | `inspection` | `gvArt` = `piktogramm` | where used (label / packaging / leaflet / SDS), applicable yes/no/not applicable, photo or document |
+| Authorised representative (non-EU carrier) | `file` on the organisation, or `organisation` field | — | designation document, Member State (text); the appointment itself is not done in Telesherpa |
+| OCS pledge versus certificate | fields on `site` | replace the single optional “OCS status” with two fields if the customer uses OCS | `ocsVerpflichtung` (yes/no, date), `ocsZertifikat` (file, issued on, valid until, certification body) — keep the Art. 6 certificate as today |
+| Awareness log (optional) | `inspection` | `gvArt` = `sensibilisierung` | kind (briefing / poster / shop-floor meeting / suggestion scheme / other), date, target role, evidence; no private names |
+
+**Links:** reuse `concerns` (scenario, audit, briefing, pictogram → site; station and control point → loss point), `zustaendigFuer` (OCS officer ↔ site or measure), `hasfile`, `derivedFrom`. A weighing that belongs to a larger spill: `concerns` from the weighing to the incident (verify with `onto_link_index` that the type may connect those objects; if not, record the weighing id in a text field and comment).
+
+**Material type** (pellets, flakes, powder, film scraps, pigment, additive, other): add a `materialart` options field on the incident form (5.2) and the cleaning form (5.3). The Plastics Europe definition already includes flakes and powders; v1.0 forms do not distinguish them.
+
+### 13.3 Additional forms (section 5.5)
+
+Create them with `onto_formdef_create` and `onto_formdef_save`, same principles as section 5 (photos before submit, mandatory fields only where a rule requires them, roles rather than names).
+
+#### Hot-spot / scenario analysis
+
+Purpose: record concrete activities and loss paths, not only a place and a high/low rating. Starting point for a walk, not a legal finding. The customer confirms or deletes each scenario on site.
+
+| Key | Widget | Label | Required | Notes |
+|---|---|---|---|---|
+| `anlage` | picker | Site | yes | |
+| `verlustpunkt` | picker | Loss point | no | create the loss point first, or in the same walk |
+| `prozessschritt` | text | Process step | yes | e.g. sampling, dryer cleaning, loading, traffic route, separator, conveying line, goods receipt — examples from practice, not a closed list |
+| `ortInnenAussen` | select | Indoor / outdoor | no | innen / aussen |
+| `ereignis` | textarea | Event and cause | yes | |
+| `haeufigkeit` | text | Frequency | no | customer's estimate, do not invent |
+| `moeglicheMengeKg` | float | Possible quantity (kg) | no | |
+| `barrieren` | textarea | Barriers already in place | no | |
+| `foto` | images | Photo | yes (`min_count:1`) | |
+| `massnahmeVorschlag` | textarea | Proposed measure | no | prevention / containment / clean-up |
+| `risikostufe` | select | Risk level | yes | hoch / niedrig |
+| `datum` | datepicker (mode date) | Date | yes | |
+
+After a confirmed scenario, create or update the loss point (form 5.1) and, where the customer agrees, a measure (`serviceOrder`). Extend the suggestion list in section 5.8 with: sampling points, dryer cleaning, traffic routes, separators, conveying lines, goods receipt (truck unloading). They remain suggestions, not established facts.
+
+#### Internal audit
+
+Purpose: plan, perform and follow up internal (and, where relevant, external) audits of sites, yards, routes and drainage.
+
+| Key | Widget | Label | Required | Notes |
+|---|---|---|---|---|
+| `anlage` | picker | Site | yes | |
+| `auditArt` | select | Kind | yes | intern / extern / ocs_control / ocs_renewal / art6 |
+| `auditDatum` | datepicker (mode date) | Date | yes | |
+| `ergebnis` | select | Result | yes | erfuellt / teilweise / nicht_erfuellt / nicht_zutreffend |
+| `feststellungen` | textarea | Findings | no | |
+| `protokoll` | documents | Protocol | no | |
+| `naechstesAudit` | datepicker (mode date) | Next audit | no | also set a `serviceOrder` deadline (section 13.4) |
+| `signature` | signature | Signature of the person recording | no | signature image only |
+
+For each finding that requires action, create a `serviceOrder` (`orderKind` = `gv_massnahme`) with `dueDate` and `zustaendigFuer`. **Unverified:** a subform of findings inside the audit form; if `subform` is not used here, create one measure object per finding.
+
+#### Walk plan and cleaning interval
+
+Do not replace form 5.3. Add on the loss point (or on a small `inspection` “walk plan” / “cleaning interval”):
+
+- `begehungIntervall` (text, e.g. “weekly”) and `naechsteBegehung` (datepicker)
+- `reinigungIntervall` and `naechsteReinigung`
+- optional checklist items as switches that the customer names (do not invent a standard checklist; the official OCS employee/management checklists were not linked from the page)
+
+A scheduled reminder (section 7 pattern, `notify` to `zustaendigFuer`, in-app, `email: false`) for `naechsteBegehung` and `naechsteReinigung`. **Unverified:** the actual firing of the schedule, as in section 7.
+
+#### OCS station
+
+Use the existing equipment form (section 5.5) with `gvArt` = `ocs_station`, plus:
+
+| Key | Widget | Label | Notes |
+|---|---|---|---|
+| `sollInventar` | textarea | Intended inventory | what should be at the point of need (broom, shovel, vacuum, containment) — only what the customer specifies |
+| `inventarVollstaendig` | switch | Inventory complete | on the inspection / cleaning form when the station is checked |
+| `foto` | images | Photo of the station | |
+
+#### Spill response (procedure + incident fields)
+
+Store a written procedure (`gvArt` = `verfahren`) with the sequence stop — secure — collect — separate — report, if the customer uses it. Extend form 5.2 (do not invent a second incident form) with:
+
+| Key | Widget | Label | Notes |
+|---|---|---|---|
+| `materialart` | select | Material type | pellets / flocken / pulver / folienschnipsel / pigment / additiv / sonstiges |
+| `getrennt` | switch | Collected material separated | “Trennen” in the webinar response chain |
+| `ocsInformiertAm` | datepicker | OCS officer informed on | only the date; role via `zustaendigFuer`, no private address |
+| `wiegung` | picker or text | Linked weighing | for larger spills the customer wants weighed; do not set a weight threshold yourself |
+
+If a threshold for “larger spill” exists, it is the customer's figure, stored as a field or in the procedure, not a number taken from an example plant.
+
+#### Unloading check (from a written procedure)
+
+Purpose: record that a site-specific work instruction was followed (example from one plant, not a general rule: gate closed during unloading; no unloading above a wind speed the *customer* has set).
+
+| Key | Widget | Label | Required | Notes |
+|---|---|---|---|---|
+| `anlage` | picker | Site | yes | |
+| `verlustpunkt` | picker | Unloading point | no | |
+| `verfahren` | picker or documents | Applicable procedure | no | |
+| `torGeschlossen` | switch | Gate closed during unloading | no | only if the customer's procedure requires it |
+| `windOk` | switch | Unloading permitted under the customer's wind rule | no | do not copy 11 m/s from a sample plant |
+| `windHinweis` | text | Wind rule applied | no | quote the customer's rule |
+| `foto` | images | Photo | no | |
+| `bemerkung` | textarea | Remark | no | e.g. unloading postponed |
+| `datum` | datepicker | Date | yes | |
+
+#### Pictogram evidence (Art. 10)
+
+| Key | Widget | Label | Notes |
+|---|---|---|---|
+| `anlage` | picker | Site | |
+| `anwendbar` | select | Art. 10 applicable | ja / nein / nicht_geprueft — the customer decides; the REACH condition was noted in the webinar, do not decide it |
+| `stelle` | select | Where used | etikett / verpackung / beilage / sdb / keine |
+| `fotoOderDokument` | images or documents | Evidence | |
+| `datum` | datepicker | Date | |
+
+#### Training programme (extension of the training record)
+
+Keep the existing training form. Add:
+
+| Key | Widget | Label | Notes |
+|---|---|---|---|
+| `schulungsweg` | select | Path | anlagenpersonal / standortlogistik / fahrereinweisung / externes_wbt / sonstiges |
+| `inhaltePflicht` | textarea or switches | Content covered | equipment knowledge and use; procedures; prevention, containment, clean-up; monitoring and reporting of releases — tick only what was actually trained |
+| `standortErgaenzung` | textarea | Site-specific supplement | the webinar stresses that a generic WBT is not enough |
+| `wissenscheck` | select | Knowledge check | bestanden / nicht_bestanden / nicht_durchgefuehrt |
+| `naechsteSchulung` | datepicker | Next training | recurring training; also a `serviceOrder` deadline |
+| `externesAngebot` | text | External course, if any | e.g. title and public URL the customer chose; no endorsement required |
+
+#### Awareness log (optional)
+
+Only if the customer wants awareness activities on record. Short form: kind, date, target role, evidence (`documents` or `images`). Do not use Telesherpa to send posters or mails (`send` buttons: checklist item 13).
+
+#### Partner record (extension of “Activities of third parties”)
+
+Add to the existing form:
+
+| Key | Widget | Label | Notes |
+|---|---|---|---|
+| `rolleDritter` | select | Role | include `spedition`, `reinigung`, `logistik`, `dienstleister` |
+| `anforderungen` | textarea or documents | Requirements communicated | what the customer requires of the partner |
+| `unterrichtungAm` | datepicker | Briefed on | |
+| `schulungsnachweis` | documents | Training evidence | partner's own record, or a Telesherpa training object linked with `concerns` |
+| `ocsOderZertifikat` | documents or text | Partner's OCS or other certificate | store only, no legal assessment |
+
+### 13.4 Deadlines and reminders (section 7)
+
+Additional `serviceOrder` deadlines, same reminder pattern as section 7 (`notify` to `zustaendigFuer`, in-app, merker so that each deadline is reminded once). **Unverified:** actual firing of the schedule.
+
+| Deadline | Calculation | When to use |
+|---|---|---|
+| Next walk / next cleaning of a loss point | date set by the customer on the loss point | all sites that use intervals |
+| Next role-specific training | date on the training record or programme | recurring training |
+| Annual internal audit | yearly, customer's date | in addition to the internal evaluation under Art. 5(8); the customer decides whether one event covers both the evaluation and a management review under Annex I, paragraph 6 |
+| Review of risk analysis and training content after an incident, audit or relevant inspection | set when the source object is closed | closed improvement loop |
+| OCS Europe control audit (documentary, years 1 and 2) | anniversary of the OCS certificate | only if the customer holds or pursues that certificate |
+| OCS Europe renewal audit | before the end of year 3 | same |
+| Corrective action plan after an OCS non-conformity | finding date + 30 days | only for OCS scheme non-conformities; do not reuse this 30-day period for the Art. 14 authority information (that remains incident + 30 days) |
+| Art. 6 certificate | already in section 7 | unchanged |
+
+When a new audit finding, incident or relevant cleaning is recorded, a trigger may create an open measure “Review risk analysis and training content” (`create_object` on `serviceOrder`, `notify`). Do not overwrite the plan automatically (same rule as section 7). **Unverified:** this concrete rule has not been created or fired; test with test data so that not every minor comment opens a new measure.
+
+**Loss calculation report:** the annual record (section 5.5) already holds the yearly estimate. If the customer wants a running total, set up or request a report (`onto_report_index`, then `onto_report_json` or `onto_report_csv`) that sums `gesammelteMengeKg` from cleanings, incident quantities and weighing differences for a period. If no report exists, the operator or the customer can request one with `ontouser_service_request`; otherwise assemble the objects with `onto_object_search`. Do not invent a standardised method (Art. 18 is still open; keep `schaetzmethode`).
+
+### 13.5 Handover checklist additions (section 11)
+
+| # | Check | Tool |
+|---|---|---|
+| 21 | Hot-spot / scenario form exists; confirmed scenarios are linked to loss points | `list_formdefs`, `show_formdef`, `onto_object_search` |
+| 22 | Walk and cleaning intervals and reminders exist, or were deliberately omitted | `onto_object_search`, `onto_trigger_index` |
+| 23 | Internal-audit form and at least one planned audit deadline exist, or were deliberately omitted | `list_formdefs`, `onto_object_search` |
+| 24 | `rolleDritter` includes logistics / cleaning / service partners if the customer has such partners; briefing evidence can be stored | `onto_type_show`, `show_formdef` |
+| 25 | Training form has paths, required content, site supplement and next date | `show_formdef` |
+| 26 | OCS pledge and OCS certificate are separate from the Art. 6 certificate, if the customer uses OCS | `onto_object_show` |
+| 27 | Spill procedure stored; incident form has material type, separation and OCS-officer field | `onto_object_search`, `show_formdef` |
+| 28 | Customer agent knows section 13.6 and the approval rule | – |
+
+### 13.6 Tasks outside Telesherpa: three additions
+
+The four tasks in section 12 stay as they are. Three more follow the same pattern: Telesherpa holds the data; the agent uses its own means; nothing leaves the platform toward an authority, a certification body or a partner without the customer's explicit approval.
+
+**Control points on the site plan.**
+
+When control points and OCS stations have been recorded, include them in the annotated site plan (section 12.2): same tools (`get_image` / `get_document`, `onto_object_search`, `lageAufPlan`), same human review before the new version becomes the site plan, same `derivedFrom` / `upload_file_to_object` write-back. Unclear locations: do not invent them.
+
+#### Evidence package for a certification body (Art. 6 or OCS Europe)
+
+**Goal:** assemble from Telesherpa the plan, declaration, annual records, training records, audits, incidents, photos and certificates that the customer wants to show a certification body, and hand the package to the responsible person or, after their explicit approval, submit it in the body's portal or mailbox. There is no Telesherpa interface to a certification body (section 9).
+
+**Inputs from Telesherpa**
+
+- Site, plan PDF, declaration, Art. 6 and, where applicable, OCS certificate: `onto_object_search`, `onto_object_show`, `onto_object_graph`, `get_document`, `get_image` (identifiers `urlslug` and `filetoken` from `onto_object_show` or `onto_file_structured`)
+- Annual records, internal evaluations, audits, training, incidents, measures, Annex I checklist: `onto_object_search`, `onto_object_show`
+- Released reports, if any: `onto_report_index`, then `onto_report_json` or `onto_report_csv`
+- Archived cases via the view or `onto_object_search` in the archive scope
+
+**Procedure with own means**
+
+1. Agree with the customer which scheme is in scope (Art. 6, OCS Europe, or both) and which body will receive the package. Do not present OCS as a substitute for Art. 6 unless the customer has had that legally reviewed.
+2. Compile the package (PDF list, files). No legal advice, no invented figures, no documents that are not in Telesherpa or supplied by the customer.
+3. Put the draft to the responsible person. Send or upload only after their explicit approval — or hand them the package so they can submit it themselves.
+4. Without approval, do not send.
+
+**Write back to Telesherpa**
+
+- Comment on the site or on the certificate file (`onto_object_addcomment`: who approved, which body, which business reference). No private contact data.
+- Receipt or the submitted pack: `upload_file_to_object` (`type=document`) first in the working scope, then archive (section 3.4, route A preferred). **Verified note from section 12.1:** `upload_file_to_object` on a read-only object may land the file in the account's write scope.
+- For an OCS non-conformity: create or update the corrective `serviceOrder` with `dueDate` (finding + 30 days, if the customer follows the scheme rule) and store the action plan as a document.
+
+**Checkpoints**
+
+- Approval is documented before anything leaves the platform toward a certification body.
+- Receipt or “package handed over on …” is visible on the object (`onto_object_show`) and, after archiving, in the archive scope.
+- No form button of type `send` for correspondence with a certification body.
+
+#### Brief drivers, suppliers, contractors and logistics partners
+
+**Goal:** carry out, or obtain evidence of, the instruction required for medium and large companies with sites of at least 1,500 t (Annex I, paragraph 6(c)) and the training of hauliers and service providers described in the Plastics Europe measures — using the customer's own means (on-site briefing, the partner's own training, or an external course the customer has chosen). Store the evidence in Telesherpa. Contacting a real person or sending material to a partner only after the customer's approval.
+
+**Inputs from Telesherpa**
+
+- Third-party organisations and the applicable written procedures: `onto_object_search`, `onto_object_show`, `onto_object_graph`, `get_document`
+- Existing training records for the same roles: `onto_object_search`
+- Loss points and equipment the briefing should refer to, if the customer wants a site-specific supplement: `onto_object_show`, `get_image`
+
+**Procedure with own means**
+
+1. Agree with the customer the target roles, the content (procedures for prevention, containment and clean-up), the rhythm, and whether the agent may contact partners at all. Default: the agent prepares the briefing pack; the customer or the partner's supervisor delivers it.
+2. Prepare the pack from the stored procedures and, where useful, from released reports. No legal advice.
+3. If the customer has approved a named distribution: send via the customer's mail access, same rule as section 12.4. If not: hand the pack to the responsible person and stop.
+4. On-site driver induction is done by the people on site. The agent only records that it took place, with the evidence the customer supplies.
+
+**Write back to Telesherpa**
+
+- A training or briefing record (`gvArt` = `schulung`, path `fahrereinweisung` or `standortlogistik`) with date, role, content, evidence (`upload_file_to_object` or `documents` on the form), link `concerns` to the partner organisation and the site (`onto_object_create_link`).
+- Set `unterrichtungAm` on the partner record (`onto_object_set_property` or `onto_object_update`).
+- Comment (`onto_object_addcomment`): approval or standing rule, which role was briefed, not a private address.
+
+**Checkpoints**
+
+- No contact with a partner without the customer's approval or standing rule.
+- Evidence is visible on the training or partner object (`onto_object_show`).
+- Recipients other than agreed: do not send.
+
+#### Watch OCS scheme updates (and other sources the customer names)
+
+**Goal:** in the same schedule as section 12.3, check whether the OCS Europe scheme or its recognition under Art. 8 has changed, if the customer uses or plans to use that scheme. Store each relevant finding and open a measure to review the plan. Telesherpa itself does not monitor these sources.
+
+**Inputs from Telesherpa**
+
+- Guidance already stored (`gvArt` = `leitfaden`) and any stored scheme documents: `onto_object_search`, `onto_object_show`, `get_document`
+- Open “Review plan” measures: `onto_object_search` on `serviceOrder`
+
+**Procedure with own means**
+
+1. Agree the sources with the customer (for example the public OCS Europe scheme page, and official pages on Art. 8 once they exist). Do not scrape member-only areas.
+2. At the agreed dates, fetch the public sources (the open web, not via Telesherpa).
+3. If nothing is new, comment briefly (`onto_object_addcomment`: checked on, source, no new finding).
+
+**Write back to Telesherpa**
+
+- New finding as a `leitfaden` object, as in section 12.3: title, date, source URL, short classification, `naechstePruefung`, file via `upload_file_to_object`, link `concerns` to the site.
+- Open a `serviceOrder` “Review plan and, if applicable, OCS evidence” with `dueDate` and `zustaendigFuer`. Do not overwrite the plan automatically. Do not state that OCS now replaces Art. 6.
+
+**Checkpoints**
+
+- Every finding has a traceable source and a date (`onto_object_show`).
+- Empty checks (checked, nothing new) are also visible as comments.
+
+### 13.7 Sources for this section
+
+Read on 4 December 2026; the statements above stay within what these pages say.
+
+- Plastics Europe, pellet loss prevention (German page): https://plasticseurope.org/de/nachhaltigkeit/kunststoffe-und-gesundheit/mikroplastik/pellet-loss-prevention/
+- Plastics Europe, webinar slides of 11 November 2026 (PDF): https://plasticseurope.org/de/wp-content/uploads/sites/3/2026/11/261111-Webinar-PLPR.pdf
+- OCS Europe certification scheme: https://ocscertification.eu/the-solution/ocs-certification-scheme
+- English sister page with the six OCS pledge pillars: https://plasticseurope.org/sustainability/circularity/waste-management-prevention/pellet-loss-prevention/
+
+The OCS manual and the official OCS checklists were not linked from the German page as retrieved; they are therefore not treated as configured requirements above.
