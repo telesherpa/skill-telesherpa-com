@@ -85,6 +85,13 @@ industry-solutions/venue-rental-handover/SKILL.md
                                           one open serviceOrder per booking, handover and
                                           return protocols with meter readings, photos and
                                           two signatures
+industry-solutions/granulatverlust-register/SKILL.md
+                                          Plastic granulate loss register under Regulation (EU)
+                                          2025/2365: work and archive scopes (archive read-only),
+                                          sites, loss points, incidents, measures and training,
+                                          capture forms with photos and weight differences,
+                                          risk management plan and declaration of conformity as PDF,
+                                          deadlines, reminders and export
 ```
 
 ## Using it
@@ -97,6 +104,11 @@ by email code, login) and links a detailed reference for every topic.
 shifts from templates, staff self-service through a team door, notifications to affected
 people only, monthly planned-vs-actual CSV for payroll — in phases, from intake to
 acceptance.
+
+**Building a granulate loss register under Regulation (EU) 2025/2365?** →
+`industry-solutions/granulatverlust-register/SKILL.md`. Work and archive scopes, sites down to
+loss points and incidents, weight differences per transfer, risk management plan and declaration
+of conformity as PDF, deadlines and reminders — from intake to acceptance.
 
 **Warehouse with printed labels?** → `industry-solutions/warehouse-logistics/SKILL.md`:
 packages with lot and best-before, labels that carry their own codes, single-scan bind,

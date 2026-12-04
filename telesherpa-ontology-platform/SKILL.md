@@ -392,6 +392,12 @@ via `POST /onto/object/counter`. The proof is in the action log. These routes ar
 
 Every feature has its own detailed reference under `references/features/`:
 
+- **Industry solution: granulate loss register** — the platform built for Regulation (EU)
+  2025/2365: work and archive scopes (archive read-only, optionally closed to customer admins),
+  sites → loss points → incidents → measures → training, capture forms with photos and weight
+  differences, risk management plan and declaration of conformity as PDF, deadlines and export:
+  `../industry-solutions/granulatverlust-register/SKILL.md`
+
 - **Funding catalogue (read access)** — a scope of 2.530 programmes, 1.151 calls and 19.885
   conditions from the German Förderdatenbank and the EU Funding & Tenders portal. Read
   `references/funding-catalog.md` **before** answering any funding question: it names the
