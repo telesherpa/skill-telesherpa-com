@@ -689,7 +689,7 @@ Telesherpa supplies the data and the storage. Four jobs the customer's agent doe
 
 This skill already covers loss-point walks, containment and drainage, cleaning and inspection, weighings, incidents, the risk management plan and declaration as PDF, basic training records, third-party master data (suppliers, subcontractors, external storage), responsible roles, annual records, the internal evaluation under Art. 5(8), certificate files, and the four out-of-platform tasks in section 12.
 
-What follows are processes that the Plastics Europe page and the linked webinar describe and that this skill did not previously set up: a process-oriented hot-spot / scenario analysis, internal audits and a closed improvement loop, operational involvement of logistics partners, a role-specific training programme including briefing of external drivers, the distinction between the OCS pledge and OCS Europe certification (including the audit cycle), OCS control points and stations, a documented spill response, unloading checks taken from written procedures, the Art. 10 pictogram as evidence, and material types (pellets, flakes, powders and similar).
+What follows are processes that the Plastics Europe page and the linked webinar describe and that sections 1–12 do not set up: a process-oriented hot-spot / scenario analysis, internal audits and a closed improvement loop, operational involvement of logistics partners, a role-specific training programme including briefing of external drivers, the distinction between the OCS pledge and OCS Europe certification (including the audit cycle), OCS control points and stations, a documented spill response, unloading checks taken from written procedures, the Art. 10 pictogram as evidence, and material types (pellets, flakes, powders and similar).
 
 Physical work on site, the certification decision itself, and legal acts (for example appointing an authorised representative) remain outside the platform (section 9). The agent records, reminds and prepares evidence. It does not print posters, install monitors, close a works gate, or issue a certificate.
 
@@ -717,7 +717,7 @@ New rows or extensions, still with existing types:
 | OCS control point | `zone` (or the type already used for loss points) | `gvArt` = `kontrollpunkt` (in addition to, or as a flag on, an existing loss point) | link to the loss point, walk route, `lageAufPlan` |
 | OCS station (cleaning and containment kit at the point of need) | `device` (or `tool`) | `gvArt` = `ocs_station` | name, location / loss point, intended inventory (text), inspection interval |
 | OCS officer / focal point | `person` | `rolleGv` extended with `ocs_verantwortlich` (keep `aufzeichnen` / `untersuchen` / `melden`) | role title, site via `zustaendigFuer`; no private contact |
-| Spill response and other written procedures | `file` or `inspection`, as in section 5.5 | `gvArt` = `verfahren` | already in v1.0; store at least one procedure for “stop — secure — collect — separate — report” |
+| Spill response and other written procedures | `file` or `inspection`, as in section 5.5 | `gvArt` = `verfahren` | already covered in section 5.5; store at least one procedure for “stop — secure — collect — separate — report” |
 | Partner (extension of third parties) | `organisation` | `rolleDritter` extended with `spedition` / `reinigung` / `logistik` / `dienstleister` (keep `zulieferer` / `unterauftragnehmer` / `externes_lager`) | name, activity, site; optional scheme or certificate status (text or document); no private addresses |
 | Briefing or training of an external party | `inspection` | `gvArt` = `schulung` and `zielgruppeRolle` e.g. fahrer / spediteur / lieferant / unterauftragnehmer | date, content, number of participants or role, evidence (document), site |
 | Pictogram evidence (Art. 10) | `inspection` | `gvArt` = `piktogramm` | where used (label / packaging / leaflet / SDS), applicable yes/no/not applicable, photo or document |
@@ -727,7 +727,7 @@ New rows or extensions, still with existing types:
 
 **Links:** reuse `concerns` (scenario, audit, briefing, pictogram → site; station and control point → loss point), `zustaendigFuer` (OCS officer ↔ site or measure), `hasfile`, `derivedFrom`. A weighing that belongs to a larger spill: `concerns` from the weighing to the incident (verify with `onto_link_index` that the type may connect those objects; if not, record the weighing id in a text field and comment).
 
-**Material type** (pellets, flakes, powder, film scraps, pigment, additive, other): add a `materialart` options field on the incident form (5.2) and the cleaning form (5.3). The Plastics Europe definition already includes flakes and powders; v1.0 forms do not distinguish them.
+**Material type** (pellets, flakes, powder, film scraps, pigment, additive, other): add a `materialart` options field on the incident form (5.2) and the cleaning form (5.3). The Plastics Europe definition already includes flakes and powders; the forms in sections 5.2 and 5.3 do not distinguish them without this field.
 
 ### 13.3 Additional forms (section 5.5)
 
