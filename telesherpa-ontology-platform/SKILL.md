@@ -663,3 +663,7 @@ For the current version see the frontmatter. For questions about a particular ca
 is: this skill reflects the current state of the platform.
 
 The version in the frontmatter applies to the state published here.
+
+## More on this
+
+A worked walk-through of this scenario, in German and English: [blog post](https://www.telesherpa.com/de/blog/zero-to-production-agent-onboards-itself) · [English](https://www.telesherpa.com/en/blog/zero-to-production-agent-onboards-itself).

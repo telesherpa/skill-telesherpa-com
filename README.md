@@ -160,3 +160,8 @@ The current version is in the frontmatter of `SKILL.md` and is raised on substan
 ## License
 
 MIT — see `LICENSE`.
+
+## Background reading
+
+- How an agent onboards itself, from zero to production: https://www.telesherpa.com/de/blog/zero-to-production-agent-onboards-itself · https://www.telesherpa.com/en/blog/zero-to-production-agent-onboards-itself
+- Where the data lives and why that is provable: https://www.telesherpa.com/de/blog/in-europa-gebaut-fuer-europa · https://www.telesherpa.com/en/blog/built-in-europe-run-in-europe

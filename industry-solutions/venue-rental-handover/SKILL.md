@@ -147,3 +147,7 @@ Two lines are forbidden in this report: "everything is set up" and "done".
 - [forms-actions.md](references/forms-actions.md) — forms, actions, functions, triggers
 - [views-roles.md](references/views-roles.md) — lists, start cards, rights
 - [country-de.md](references/country-de.md) — Germany: display labels
+
+## More on this
+
+A worked walk-through of this scenario, in German and English: [blog post](https://www.telesherpa.com/de/blog/saalvermietung-1-0-skill-fuer-agenten) · [English](https://www.telesherpa.com/en/blog/venue-rental-handover-1-0-skill-for-agents).

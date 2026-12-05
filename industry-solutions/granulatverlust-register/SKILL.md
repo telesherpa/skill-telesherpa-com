@@ -993,3 +993,7 @@ Read on 4 December 2026; the statements above stay within what these pages say.
 - English sister page with the six OCS pledge pillars: https://plasticseurope.org/sustainability/circularity/waste-management-prevention/pellet-loss-prevention/
 
 The OCS manual and the official OCS checklists were not linked from the German page as retrieved; they are therefore not treated as configured requirements above.
+
+## More on this
+
+A worked walk-through of this scenario, in German and English: [blog post](https://www.telesherpa.com/de/blog/granulatverlust-register-2027) · [English](https://www.telesherpa.com/en/blog/granulatverlust-register-2027).

@@ -330,3 +330,7 @@ Both counts are in the acceptance file; do not restate them from memory.
 - [publication-check.md](references/publication-check.md) — what must never be in this public skill
 - [operating-model.md](references/operating-model.md) — warehouse control: flows, agent loop, limits
 - [tool-traps.md](references/tool-traps.md) — warehouse-specific traps
+
+## More on this
+
+A worked walk-through of this scenario, in German and English: [blog post](https://www.telesherpa.com/de/blog/lagerlogistik-1-0-skill-fuer-agenten) · [English](https://www.telesherpa.com/en/blog/warehouse-logistics-1-0-skill-for-agents).

@@ -362,3 +362,7 @@ described when Phase 5 is decided.
 - [definition-of-done.md](references/definition-of-done.md) — the audit before any status report: twelve checks, phase gates, status vocabulary, failure patterns
 - [measurement.md](references/measurement.md) — paid test run: budget, stop criteria, log template
 - [publication-check.md](references/publication-check.md) — what must never be in this public skill
+
+## More on this
+
+A worked walk-through of this scenario, in German and English: [blog post](https://www.telesherpa.com/de/blog/dienstplan-rechtzeitig-bekanntgeben) · [English](https://www.telesherpa.com/en/blog/when-must-a-shift-schedule-be-ready).

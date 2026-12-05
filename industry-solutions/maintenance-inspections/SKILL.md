@@ -316,3 +316,7 @@ Both counts are in the acceptance file; do not restate them from memory.
 - [publication-check.md](references/publication-check.md) — what must never be in this public skill
 - [operating-model.md](references/operating-model.md) — maintenance control: flows, agent loop, limits
 - [tool-traps.md](references/tool-traps.md) — solution-specific traps
+
+## More on this
+
+A worked walk-through of this scenario, in German and English: [blog post](https://www.telesherpa.com/de/blog/wartungsplan-ohne-excel) · [English](https://www.telesherpa.com/en/blog/maintenance-plan-without-excel).
