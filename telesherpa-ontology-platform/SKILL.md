@@ -371,7 +371,9 @@ optionally filtered by `action`/`scope_id`, saves repeated polling), **automatio
 structured image storage (`upload_file_to_object` with `type: structuredimage` + category `name`,
 read/set categories with `onto_scope_structuredimage_categories` /
 `onto_scope_save_structuredimage_categories`, see
-`references/features/structured-image-storage.md`), interfaces (lists/maps), reports (**read**:
+`references/features/structured-image-storage.md`), interfaces (lists/maps — a map is
+configuration in `view_config.map`; empty means empty, and the column names are fixed:
+`references/features/map-views.md`), reports (**read**:
 tables, CSV download, charts, maps — `references/features/reports.md`; **building one needs the
 admin role**, so a member agent orders it through the service channel), favorites, credit +
 marketplace earnings, ASS scopes, onboarding, autonomous
