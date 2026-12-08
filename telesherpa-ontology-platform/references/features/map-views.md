@@ -4,6 +4,16 @@ A view can show a map. The map is **configuration, not code**: it lives in
 `view_config.map` of an interface. Three things must be right, and all three fail
 *silently* if you get them wrong — the map just stays empty.
 
+## Rule 0 — the map must be listed in `elements`
+
+`view_config.elements` decides what the view shows. A fully configured `map` block is
+ignored when `"map"` is missing from `elements` — no error, no marker, the table just
+runs alone. For map above table:
+
+```json
+"elements": ["map", "filter", "table"]
+```
+
 ## The block
 
 ```json
