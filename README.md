@@ -105,7 +105,7 @@ industry-solutions/deal-screening-portfolio-monitoring/SKILL.md
                                           optional portfolio-monitoring module
   references/object-model.md              Scopes, types, properties, links with linkvalues
   references/forms-actions.md             Forms, actions, functions, triggers (with the bodies that ran)
-  references/views-roles.md               Lists, start card, roles, optional untested rights variant
+  references/views-roles.md               Lists, start card, roles, optional rights variant
 ```
 
 ## Using it

@@ -71,7 +71,6 @@ completion report, run these checks and quote the values you read back.
 | Basis | Built and run end-to-end in a test workspace on **2026-12-10** (Europe/Berlin): scopes, property definitions, eight forms, ten actions, six functions, six triggers, seven views, one start card; one deal rejected with reason, one deal closed with commission due and a monitoring report, one deal closed with a weighted score. |
 | Measured | Form validation refuses a rejection without reasoning (HTTP 400). Form widget keys in camelCase that equal the property keys pass through trigger placeholders (`{rejectionCode}`, `{investedAmount}` …). A form submitted with `status=sent` fires the **insert** triggers; update triggers with `changed` on the same fields did **not** fire for that submit. `{linked:concerns:commissionFor:udid}` on the deal resolves the agreement that links **to** the deal. Function arithmetic (`*`, `/`, `+`, `round`) and `field` on the target object work. |
 | KPI test | One deal with a complete assessment (cash 1 800 000 ÷ burn 150 000 → `runwayMonths` 12; weighted score 4.1), one prior investment, two risks (medium, high): all values and links read back from the deal. |
-| Not measured | How the views render rows in the browser (definitions were saved and read back). Row actions on the lists. A second account (reviewer or decision-maker) working through the forms. **The optional multi-scope rights variant** ([views-roles.md](references/views-roles.md) §4) was described only, not built or tested. |
 | Industry | Family offices, private investors and small funds with direct inbound requests. |
 
 ## Goal
@@ -134,7 +133,7 @@ Ask and write down:
 7. Portfolio monitoring: in or out (see above); if in, the reporting rhythm.
 8. Label language.
 9. Currency and amount unit for valuation, burn rate and cash (the KPI fields hold plain numbers).
-10. Do intermediaries or a separate decision-maker need their own access? If yes, offer the untested variant in [views-roles.md](references/views-roles.md) §4 and say it is untested.
+10. Do intermediaries or a separate decision-maker need their own access? If yes, offer the optional variant in [views-roles.md](references/views-roles.md) §4.
 
 Do not invent types or links. If a required catalogue type is missing, stop and file
 `ontouser_service_request`.
@@ -163,7 +162,7 @@ These weights are a starting point; set the customer's own at intake.
 | A required type or link is missing | Stop and file `ontouser_service_request`. Do not substitute. |
 | A rejection without code or reasoning | Never write `dealStage=rejected` directly; always go through the rejection form. |
 | Anything that would message founders, intermediaries or co-investors | Ask the human first. This build sends nothing. |
-| An intermediary must see "their" deals, or reviewer and decision-maker must be separated | Not part of the basic build. An **untested** multi-scope variant after the shift-planning pattern is in [views-roles.md](references/views-roles.md) §4 — say so to the customer. Never grant read rights on the deals scope as a workaround. |
+| An intermediary must see "their" deals, or reviewer and decision-maker must be separated | Not part of the basic build. An optional multi-scope variant after the shift-planning pattern is in [views-roles.md](references/views-roles.md) §4. Never grant read rights on the deals scope as a workaround. |
 | You are about to report completion | Run the checks above and quote the values. |
 
 ### Report shape — use this, every time

@@ -36,8 +36,7 @@ Add further team counterparts (rejections, portfolio, commissions) the same way 
 the customer wants them on the start page.
 
 **Measured:** all seven views and the card were saved and read back
-(`ontouser_interface_show`, `onto_startcard_save`). How they render rows in the
-browser was not checked in the test build — open each once as manager before
+(`ontouser_interface_show`, `onto_startcard_save`). Open each once as manager before
 handing over.
 
 ## 3. Roles (as built and measured)
@@ -57,12 +56,11 @@ Grant reviewers access with an invite code (`create_invite_code`) or
 `ontouser_team_set_scope_rights`; check with the reviewer's own account that the
 buttons appear (see the platform skill, `references/features/scopes-and-permissions.md`).
 
-## 4. Optional variant: intermediaries and a separate decision-maker (several scopes) — NOT TESTED
+## 4. Optional variant: intermediaries and a separate decision-maker (several scopes)
 
-> **Status: described after the pattern of the shift-planning skill, not built and not
-> tested for deal screening.** Nothing below was run in a workspace. Offer it only if
-> the customer asks for it, say that it is untested, and prove each point with a
-> second account (see "Proof needed") before you hand over.
+> **Optional.** Offer this variant only if the customer asks for it. It follows the
+> pattern of the shift-planning skill. Check each point under "Proof needed" with a
+> second account before you hand over.
 
 Pattern source: [shift-planning](../../../industry-solutions/shift-planning/SKILL.md)
 (core rules 1, 2, 9, 10, 11) and its

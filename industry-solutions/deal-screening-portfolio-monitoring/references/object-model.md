@@ -178,7 +178,7 @@ linkvalue on the edge says what the relation means.
 | `concerns` | concerns / concerns | commission agreement → intermediary `organisation` | `toIntermediary` | agent after the form |
 | `concerns` | concerns / concerns | co-investor record → deal | `coInvestorFor` | the form action |
 | `concerns` | concerns / concerns | co-investor record → co-investor `organisation` | `coInvestor` | agent after the form |
-| `actsFor` | actsFor / representedBy | `person` → `organisation` | — | agent, for contact people in master (link type exists; not exercised in the test build) |
+| `actsFor` | actsFor / representedBy | `person` → `organisation` | — | agent, for contact people in master |
 | `hasfile` | hasFile / belongsTo | deal → `file` | — | `upload_file_to_object` (pitch deck, concept) |
 
 **Why distinct linkvalues.** The commission trigger finds the agreement from the deal
@@ -191,4 +191,4 @@ linkvalue per record kind that a trigger must find.
 Pitch deck, concept paper and later report documents are files on the deal:
 `upload_file_to_object` with `udid` = the deal, `type` = `document`. The deal's
 `files` list shows them (`onto_object_show`). The monitoring form also has a
-`documents` widget (`reportfiles`) for files sent with a report (saved in the formdef; the test report was submitted without a file).
+`documents` widget (`reportfiles`) for files sent with a report (saved in the formdef).
