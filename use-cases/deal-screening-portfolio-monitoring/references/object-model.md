@@ -47,7 +47,7 @@ here, not redefined: `orderStatus` (`open` / `inProgress` / `done`), `descriptio
 
 | Key | Value type | Values / purpose |
 |---|---|---|
-| `orderKind` | options | `deal` / `assessment` / `rejection` / `participation` / `commissionAgreement` / `coInvestorApproach` / `monitoringReport` |
+| `orderKind` | options | `deal` / `assessment` / `rejection` / `participation` / `commissionAgreement` / `coInvestorApproach` / `monitoringReport` / `priorRound` / `risk` |
 | `dealStage` | options | `intake` / `firstScreening` / `review` / `investmentCheck` / `decision` / `participation` / `rejected` |
 | `receivedDate` | date | when the request came in |
 | `dealSource` | options | `direct` / `intermediary` / `network` / `event` / `other` |
@@ -62,6 +62,51 @@ here, not redefined: `orderStatus` (`open` / `inProgress` / `done`), `descriptio
 | `scoreTeam`, `scoreMarket`, `scoreBusinessModel`, `scoreGovernance`, `scoreTicketSize`, `scoreStrategyFit` | int, min 1, max 5 | the six standard criteria |
 | `weightedScore` | float | written by `ds_apply_assessment` |
 | `reviewNote` | string | assessment note; also used for agreement terms and report notes |
+
+### Deal KPIs (entered with the assessment, copied to the deal)
+
+One block of single values per deal. They are entered once in the assessment form
+and copied to the deal by `ds_apply_kpis`, so the pipeline list reads one row per deal.
+A newer assessment overwrites the values on the deal; the older assessment record keeps
+its own copy.
+
+| Key | Value type | Purpose |
+|---|---|---|
+| `expectedMultiple5y` | float | expected multiple on the invested capital after 5 years (e.g. `6.5`) |
+| `growthPhase` | options | `preSeed` / `seed` / `seriesA` / `seriesBPlus` / `growth` / `mature` |
+| `activity` | string | what the company does, in one or two sentences (the industry stays in `sector`) |
+| `usps` | string | unique selling points |
+| `teamTrackRecord` | string | team achievements and track record (earlier exits, relevant positions) |
+| `preMoney` | float | pre-money valuation, currency of the customer |
+| `postMoney` | float | post-money valuation — entered, not computed |
+| `dealStructure` | options | possible transaction: `newShares` / `secondary` / `convertible` / `loan` / `other` |
+| `dealStructureNote` | string | optional detail on the structure; stays on the assessment record |
+| `burnRateMonthly` | float | monthly burn in € |
+| `cashBalance` | float | cash on hand in € |
+| `runwayMonths` | float | **computed** by `ds_apply_kpis`: `cashBalance / burnRateMonthly`, one decimal, `0` if burn is 0. The same key is used by the optional monitoring report, where it is entered by hand |
+
+### Prior investments (one record per earlier investment, `orderKind=priorRound`)
+
+Amount and investor are separate fields, so the amounts can be added up and the
+investors counted.
+
+| Key | Value type | Purpose |
+|---|---|---|
+| `priorRoundLabel` | string | e.g. `Seed 2025` |
+| `priorRoundDate` | date | closing of that round |
+| `priorInvestmentAmount` | float | amount of this investment |
+| `priorInvestorName` | string | who invested; link the record to an `organisation` in master with linkvalue `investor` if the investor is already kept there |
+
+### Risks (one record per risk, `orderKind=risk`)
+
+| Key | Value type | Purpose |
+|---|---|---|
+| `riskText` | string | the risk |
+| `mitigationText` | string | how it is mitigated |
+| `riskLevel` | options | `low` / `medium` / `high` |
+
+Several risks per deal are several records. Do not put risks in one text field —
+they could not be listed or filtered by level.
 
 ### Rejection (on the rejection record, copied to the deal)
 
@@ -127,6 +172,9 @@ linkvalue on the edge says what the relation means.
 | `concerns` | concerns / concerns | deal → intermediary `organisation` | `introducedBy` | agent at intake |
 | `concerns` | concerns / concerns | assessment, rejection, participation, monitoring report → deal | `ofDeal` | the form action |
 | `concerns` | concerns / concerns | commission agreement → deal | `commissionFor` | the form action |
+| `concerns` | concerns / concerns | prior-investment record → deal | `priorRoundOf` | the form action |
+| `concerns` | concerns / concerns | prior-investment record → investor `organisation` (optional) | `investor` | agent after the form |
+| `concerns` | concerns / concerns | risk record → deal | `riskOf` | the form action |
 | `concerns` | concerns / concerns | commission agreement → intermediary `organisation` | `toIntermediary` | agent after the form |
 | `concerns` | concerns / concerns | co-investor record → deal | `coInvestorFor` | the form action |
 | `concerns` | concerns / concerns | co-investor record → co-investor `organisation` | `coInvestor` | agent after the form |

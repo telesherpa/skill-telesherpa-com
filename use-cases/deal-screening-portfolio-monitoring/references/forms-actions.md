@@ -49,7 +49,7 @@ are only reached through their forms.
 
 ## 2. Form actions
 
-All six follow one body shape; only key, form, condition, `props` and linkvalue differ:
+All eight follow one body shape; only key, form, condition, `props` and linkvalue differ:
 
 ```json
 {"object_types":["serviceOrder"],"scopes":[<deals>],"roles":["member"],
@@ -66,6 +66,8 @@ All six follow one body shape; only key, form, condition, `props` and linkvalue 
 | `ds_reject_deal` | Reject with reason | `ds_reject_deal` | same — rejection is possible from `intake` on | `orderKind=rejection`, `orderStatus=done` | `ofDeal` |
 | `ds_add_coinvestor` | Add co-investor | `ds_coinvestor` | `orderKind` eq `deal`; `dealStage` ne `rejected` | `orderKind=coInvestorApproach`, `orderStatus=open` | `coInvestorFor` |
 | `ds_add_commission` | Add commission agreement | `ds_commission_agreement` | open deal (as assessment) | `orderKind=commissionAgreement`, `commissionStatus=agreed`, `orderStatus=open` | `commissionFor` |
+| `ds_add_prior_round` | Add prior investment | `ds_prior_round` | open deal (as assessment) | `orderKind=priorRound`, `orderStatus=done` | `priorRoundOf` |
+| `ds_add_risk` | Add risk | `ds_risk` | open deal (as assessment) | `orderKind=risk`, `orderStatus=open` | `riskOf` |
 | `ds_record_participation` | Record participation | `ds_participation` | `orderKind` eq `deal`; `dealStage` eq `decision` | `orderKind=participation`, `orderStatus=done` | `ofDeal` |
 | `ds_record_monitoring` *(optional module)* | Record monitoring report | `ds_monitoring_report` | `orderKind` eq `deal`; `dealStage` eq `participation` | `orderKind=monitoringReport`, `orderStatus=done` | `ofDeal` |
 
@@ -89,11 +91,14 @@ and `orderStatus` (one-option select) as in §0.
 | Form | Fields (key · widget · required) |
 |---|---|
 | `ds_reject_deal` | `rejectionCode` · select (the code list) · yes; `rejectionNote` · textarea · yes; `decidedAt` · datepicker date · yes |
-| `ds_assessment` | `scoreTeam`, `scoreMarket`, `scoreBusinessModel`, `scoreGovernance`, `scoreTicketSize`, `scoreStrategyFit` · select `1`…`5` · yes; `reviewNote` · textarea · yes |
-| `ds_coinvestor` | `contactName` · text · yes; `coInvestorTicket` · float · no; `approachStatus` · select · yes; `reviewNote` · textarea · no |
-| `ds_commission_agreement` | `commissionRate` · float · no; `commissionBasis` · select · yes; `commissionAmount` · float · no (fixed fee or agreed amount when the basis is not `investedAmount`); `commissionDueDays` · int · yes; `reviewNote` · textarea · yes (terms as agreed); `commissionStatus` · select, only `agreed` · yes |
-| `ds_participation` | `investedAmount` · float · yes; `stakePercent` · float · yes; `closingDate` · datepicker date · yes; `instrument` · select · yes |
-| `ds_monitoring_report` *(optional)* | `reportPeriod` · text · yes; `reportDate` · datepicker date · yes; `revenue` · float · no; `runwayMonths` · float · no; `headcount` · int · no; `followOnRound` · select · yes; `warningLevel` · select · yes; `reviewNote` · textarea · yes (milestones, warning signs); `nextReportDue` · datepicker date · yes; `reportfiles` · documents · no |
+| `ds_assessment` | `scoreTeam`, `scoreMarket`, `scoreBusinessModel`, `scoreGovernance`, `scoreTicketSize`, `scoreStrategyFit` · select `1`…`5` · yes; `reviewNote` · textarea · yes; KPI block (all **required**): `expectedMultiple5y` · float; `growthPhase` · select; `activity`, `usps`, `teamTrackRecord` · textarea; `preMoney`, `postMoney` · float; `dealStructure` · select; `burnRateMonthly`, `cashBalance` · float; optional: `dealStructureNote` · text (not copied to the deal) |
+| `ds_prior_round` | `priorRoundLabel` · text · yes; `priorRoundDate` · datepicker date · yes; `priorInvestmentAmount` · float · yes; `priorInvestorName` · text · yes |
+| `ds_risk` | `riskText` · textarea · yes; `mitigationText` · textarea · yes; `riskLevel` · select `low`/`medium`/`high` · yes |
+
+Why the KPI fields are required: an **empty optional form field is not stored**, and the
+trigger input then keeps the literal text `{fieldName}` instead of a value. A required
+field cannot be empty. If a KPI must be optional for a customer, split it into its own
+form and its own trigger instead of making it optional here.
 
 ## 4. Functions (deals scope, `onto_function_create`)
 
@@ -106,6 +111,7 @@ and `orderStatus` (one-option select) as in §0.
 | `ds_apply_assessment` | `objekt`; `team`, `market`, `model`, `gov`, `ticket`, `fit` float | weighted score, below | `weightedScore={result}` and the six scores |
 | `ds_apply_participation` | `objekt`; `amount`, `stake` float; `closed`, `instr` string | `{"var":"amount"}` | `dealStage=participation`, `investedAmount`, `stakePercent`, `closingDate`, `instrument`, `orderStatus=done` |
 | `ds_commission_due` | `objekt` = **the agreement**; `invested` float | commission, below | on the agreement: `commissionStatus=due`, `commissionAmount={result}` |
+| `ds_apply_kpis` | `objekt`; `multiple`, `pre`, `post`, `burn`, `cash` float; `phase`, `activity`, `usps`, `track`, `structure` string | runway, below | `expectedMultiple5y`, `growthPhase`, `activity`, `usps`, `teamTrackRecord`, `preMoney`, `postMoney`, `dealStructure`, `burnRateMonthly`, `cashBalance`, `runwayMonths={result}` |
 | `ds_apply_monitoring` *(optional)* | `objekt`; `reported`, `level`, `nextdue`, `followon` string | `{"var":"level"}` | `lastReportDate`, `warningLevel`, `nextReportDue`, `followOnRound` |
 
 Weighted score (weights from the intake; standard shown):
@@ -114,6 +120,12 @@ Weighted score (weights from the intake; standard shown):
 {"round":[{"/":[{"+":[{"*":[{"var":"team"},25]},{"*":[{"var":"market"},20]},
   {"*":[{"var":"model"},20]},{"*":[{"var":"gov"},15]},
   {"*":[{"var":"ticket"},10]},{"*":[{"var":"fit"},10]}]},100]},2]}
+```
+
+Runway (months of cash at the current burn; `0` when burn is 0, so the function never divides by zero):
+
+```json
+{"if":[{">":[{"var":"burn"},0]},{"round":[{"/":[{"var":"cash"},{"var":"burn"}]},1]},0]}
 ```
 
 Commission (reads the agreement's own fields with `field`):
@@ -136,6 +148,7 @@ compute a date.
 | `ds_on_rejection_inserted` | insert | `orderKind` eq `rejection`; `rejectionCode` notempty; `rejectionNote` notempty | `ds_apply_rejection` · `objekt={linked:concerns:ofDeal:udid}`, `code={rejectionCode}`, `note={rejectionNote}`, `decided={decidedAt}` |
 | `ds_on_assessment_inserted` | insert | `orderKind` eq `assessment`; `scoreTeam` notempty; `scoreStrategyFit` notempty | `ds_apply_assessment` · `objekt={linked:concerns:ofDeal:udid}`, `team={scoreTeam}`, `market={scoreMarket}`, `model={scoreBusinessModel}`, `gov={scoreGovernance}`, `ticket={scoreTicketSize}`, `fit={scoreStrategyFit}` |
 | `ds_on_participation_inserted` | insert | `orderKind` eq `participation`; `investedAmount` notempty; `closingDate` notempty | `ds_apply_participation` · `objekt={linked:concerns:ofDeal:udid}`, `amount={investedAmount}`, `stake={stakePercent}`, `closed={closingDate}`, `instr={instrument}` |
+| `ds_on_assessment_kpis_inserted` | insert | `orderKind` eq `assessment`; `burnRateMonthly`, `cashBalance`, `expectedMultiple5y` notempty | `ds_apply_kpis` · `objekt={linked:concerns:ofDeal:udid}`, `multiple={expectedMultiple5y}`, `phase={growthPhase}`, `activity={activity}`, `usps={usps}`, `track={teamTrackRecord}`, `pre={preMoney}`, `post={postMoney}`, `structure={dealStructure}`, `burn={burnRateMonthly}`, `cash={cashBalance}` |
 | `ds_on_closing_commission_due` | update, `changed: ["dealStage"]` | `orderKind` eq `deal`; `dealStage` eq `participation` | `ds_commission_due` · `objekt={linked:concerns:commissionFor:udid}`, `invested={investedAmount}` |
 | `ds_on_monitoring_inserted` *(optional)* | insert | `orderKind` eq `monitoringReport`; `reportDate` notempty; `warningLevel` notempty | `ds_apply_monitoring` · `objekt={linked:concerns:ofDeal:udid}`, `reported={reportDate}`, `level={warningLevel}`, `nextdue={nextReportDue}`, `followon={followOnRound}` |
 
@@ -151,6 +164,12 @@ once it is paid.
 
 Measured in the test: rate 2.5 % on 400 000 invested → `commissionAmount` 10 000,
 status `due`; scores 5/3/4/4/5/2 → `weightedScore` 3.95.
+
+KPI test: one deal with a full assessment (cash 1 800 000, burn 150 000 per month, pre-money
+18 000 000, post-money 20 000 000, multiple 6.5, phase `seriesA`, structure `newShares`),
+one prior investment (1 200 000, investor entered as text) and two risks (`medium`, `high`)
+→ after one trigger interval the deal carries all KPI values, `runwayMonths` 12 and
+`weightedScore` 4.1, and shows one `priorRoundOf` and two `riskOf` links from the records.
 
 ## 6. Typical errors
 

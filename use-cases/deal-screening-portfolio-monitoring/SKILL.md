@@ -1,6 +1,6 @@
 ---
 name: deal-screening-portfolio-monitoring
-description: Use when an agent must set up deal screening and portfolio monitoring on Telesherpa for a family office or a small fund that receives many investment requests directly — one deal record per inbound request, a fixed pipeline (intake, first screening, review, investment check, decision, participation), a rejection that is only possible with a coded reason plus written reasoning, weighted 1–5 criteria scores, co-investors per deal, intermediary commission agreements that become due only when a deal actually closes, participation data (amount, stake, date) and an optional portfolio-monitoring module (periodic reports, milestones, follow-on rounds, warning level). Also use when extending or auditing such a workspace.
+description: Use when an agent must set up deal screening and portfolio monitoring on Telesherpa for a family office or a small fund that receives many investment requests directly — one deal record per inbound request, a fixed pipeline (intake, first screening, review, investment check, decision, participation), a rejection that is only possible with a coded reason plus written reasoning, weighted 1–5 criteria scores, deal KPIs (5-year multiple, growth phase, valuation, burn rate and runway, prior investments, risks with mitigation), co-investors per deal, intermediary commission agreements that become due only when a deal actually closes, participation data (amount, stake, date) and an optional portfolio-monitoring module (periodic reports, milestones, follow-on rounds, warning level). Also use when extending or auditing such a workspace.
 version: "1.0"
 author: Telesherpa
 license: MIT
@@ -53,13 +53,14 @@ completion report, run these checks and quote the values you read back.
 | 1 | The three scopes exist with the agreed names, and you manage all three | `ontouser_scope_index` (`can_manage_scope` = 1) |
 | 2 | `organisation`, `person`, `file` active in master; `serviceOrder`, `file` active in deals | `ontouser_scope_types` per scope (`aktiv`) |
 | 3 | The property definitions of [object-model.md](references/object-model.md) exist in the deals scope, bound to `serviceOrder` | `onto_type_show` `serviceOrder` with `scope_id` of the deals scope |
-| 4 | Six forms exist; each has `answer_type` `serviceOrder` and the required fields of [forms-actions.md](references/forms-actions.md) | `list_formdefs`, `show_formdef` |
-| 5 | Eight actions exist in the deals scope with the conditions listed | `onto_actiondef_list` |
-| 6 | Five functions, four **insert** triggers and the closing trigger exist | `onto_function_index`, `onto_trigger_index` |
+| 4 | Eight forms exist; each has `answer_type` `serviceOrder` and the required fields of [forms-actions.md](references/forms-actions.md) | `list_formdefs`, `show_formdef` |
+| 5 | Ten actions exist in the deals scope with the conditions listed | `onto_actiondef_list` |
+| 6 | Six functions, five **insert** triggers and the closing trigger exist | `onto_function_index`, `onto_trigger_index` |
 | 7 | One real rejection: a submit **without** reasoning is refused (HTTP 400, `rejectionNote` required); a submit with code and reasoning sets the deal to `rejected` with both values | `submit_form_answer`, then `onto_object_show` on the deal |
 | 8 | One real closing: participation recorded → deal `participation` with amount, stake, date; the linked commission agreement switches from `agreed` to `due` with the computed amount | `onto_object_show` on deal and agreement after one trigger interval |
 | 9 | If the monitoring module is in scope: one report → deal shows `lastReportDate`, `warningLevel`, `nextReportDue`, `followOnRound` | `onto_object_show` on the deal |
 | 10 | Views and the start card exist | `onto_interface_index`, `onto_startcard_index` |
+| 11 | KPIs: one assessment with all KPI fields, one prior investment, two risks → the deal shows the KPI values and `runwayMonths` = cash ÷ burn (one decimal); the deal has one `priorRoundOf` and two `riskOf` links | `onto_object_show` on the deal after one trigger interval |
 
 "Everything is set up" is not a status. Name the line that is missing.
 
@@ -67,9 +68,10 @@ completion report, run these checks and quote the values you read back.
 
 | Field | Content |
 |---|---|
-| Basis | Built and run end-to-end in a test workspace on **2026-12-10** (Europe/Berlin): scopes, property definitions, six forms, eight actions, five functions, five triggers, five views, one start card; one deal rejected with reason, one deal closed with commission due and a monitoring report, one deal closed with a weighted score. |
+| Basis | Built and run end-to-end in a test workspace on **2026-12-10** (Europe/Berlin): scopes, property definitions, eight forms, ten actions, six functions, six triggers, seven views, one start card; one deal rejected with reason, one deal closed with commission due and a monitoring report, one deal closed with a weighted score. |
 | Measured | Form validation refuses a rejection without reasoning (HTTP 400). Form widget keys in camelCase that equal the property keys pass through trigger placeholders (`{rejectionCode}`, `{investedAmount}` …). A form submitted with `status=sent` fires the **insert** triggers; update triggers with `changed` on the same fields did **not** fire for that submit. `{linked:concerns:commissionFor:udid}` on the deal resolves the agreement that links **to** the deal. Function arithmetic (`*`, `/`, `+`, `round`) and `field` on the target object work. |
-| Not measured | How the views render rows in the browser (definitions were saved and read back). Row actions on the lists. A second account (reviewer or decision-maker) working through the forms. |
+| KPI test | One deal with a complete assessment (cash 1 800 000 ÷ burn 150 000 → `runwayMonths` 12; weighted score 4.1), one prior investment, two risks (medium, high): all values and links read back from the deal. |
+| Not measured | How the views render rows in the browser (definitions were saved and read back). Row actions on the lists. A second account (reviewer or decision-maker) working through the forms. **The optional multi-scope rights variant** ([views-roles.md](references/views-roles.md) §4) was described only, not built or tested. |
 | Industry | Family offices, private investors and small funds with direct inbound requests. |
 
 ## Goal
@@ -91,7 +93,9 @@ one row per deal.
 |---|---|---|
 | Intake | agent or manager creates the deal, attaches pitch deck / concept as files | — |
 | Screening and review | **Move to next stage** (select) | sets `dealStage` |
-| Assessment | **Record assessment** (form, six scores + note) | weighted score on the deal |
+| Assessment | **Record assessment** (form, six scores + note + KPI block) | weighted score, KPIs and computed runway on the deal |
+| Prior investments | **Add prior investment** (form; one per earlier investment: round, date, amount, investor) | linked record, amount and investor in separate fields |
+| Risks | **Add risk** (form; one per risk: risk, mitigation, level) | linked record, listable by level |
 | Reject — at any stage | **Reject with reason** (form, code + reasoning required) | deal `rejected`, code and reasoning on the deal |
 | Co-investors | **Add co-investor**, later **Update approach status** | one record per co-investor and deal |
 | Intermediary | **Add commission agreement** (form) | agreement `agreed` |
@@ -100,7 +104,7 @@ one row per deal.
 
 ## The portfolio-monitoring module is optional — you decide per customer
 
-Participation data (amount, stake, closing date, instrument) is always part of the
+Deal KPIs (see [object-model.md](references/object-model.md)) are always part of the assessment. Participation data (amount, stake, closing date, instrument) is always part of the
 build. The **monitoring module** (monitoring form, `ds_record_monitoring`,
 `ds_apply_monitoring`, its trigger, the portfolio view's report columns) is optional.
 **You, the agent, decide per customer whether to leave it out**, based on the intake:
@@ -129,6 +133,8 @@ Ask and write down:
    (amount invested, total round, fixed fee) and payment term in days.
 7. Portfolio monitoring: in or out (see above); if in, the reporting rhythm.
 8. Label language.
+9. Currency and amount unit for valuation, burn rate and cash (the KPI fields hold plain numbers).
+10. Do intermediaries or a separate decision-maker need their own access? If yes, offer the untested variant in [views-roles.md](references/views-roles.md) §4 and say it is untested.
 
 Do not invent types or links. If a required catalogue type is missing, stop and file
 `ontouser_service_request`.
@@ -157,7 +163,7 @@ These weights are a starting point; set the customer's own at intake.
 | A required type or link is missing | Stop and file `ontouser_service_request`. Do not substitute. |
 | A rejection without code or reasoning | Never write `dealStage=rejected` directly; always go through the rejection form. |
 | Anything that would message founders, intermediaries or co-investors | Ask the human first. This build sends nothing. |
-| An intermediary must see "their" deals | Not part of this build — see [views-roles.md](references/views-roles.md). Do not grant read rights on the deals scope as a workaround. |
+| An intermediary must see "their" deals, or reviewer and decision-maker must be separated | Not part of the basic build. An **untested** multi-scope variant after the shift-planning pattern is in [views-roles.md](references/views-roles.md) §4 — say so to the customer. Never grant read rights on the deals scope as a workaround. |
 | You are about to report completion | Run the checks above and quote the values. |
 
 ### Report shape — use this, every time
@@ -167,10 +173,11 @@ These weights are a starting point; set the customer's own at intake.
 |---|---|
 | scopes                | 3 — …_master, …_deals, …_team |
 | property definitions  | n on serviceOrder (deals), 2 on organisation (master) |
-| forms / actions       | 6 forms; 8 actions |
-| functions / triggers  | 5 functions; 4 insert triggers + ds_on_closing_commission_due |
+| forms / actions       | 8 forms; 10 actions |
+| functions / triggers  | 6 functions; 5 insert triggers + ds_on_closing_commission_due |
 | sample rejection      | deal … rejected; rejectionCode …; rejectionNote "…" |
 | sample closing        | deal … participation; investedAmount …; agreement … due, commissionAmount … |
+| KPI sample            | deal …; runwayMonths …; 1 prior investment; 2 risks |
 | monitoring module     | in / out — reason … ; last report … ; warningLevel … |
 | views / start card    | … |
 ```
