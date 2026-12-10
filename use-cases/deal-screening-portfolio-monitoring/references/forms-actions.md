@@ -66,8 +66,8 @@ All eight follow one body shape; only key, form, condition, `props` and linkvalu
 | `ds_reject_deal` | Reject with reason | `ds_reject_deal` | same — rejection is possible from `intake` on | `orderKind=rejection`, `orderStatus=done` | `ofDeal` |
 | `ds_add_coinvestor` | Add co-investor | `ds_coinvestor` | `orderKind` eq `deal`; `dealStage` ne `rejected` | `orderKind=coInvestorApproach`, `orderStatus=open` | `coInvestorFor` |
 | `ds_add_commission` | Add commission agreement | `ds_commission_agreement` | open deal (as assessment) | `orderKind=commissionAgreement`, `commissionStatus=agreed`, `orderStatus=open` | `commissionFor` |
-| `ds_add_prior_round` | Add prior investment | `ds_prior_round` | open deal (as assessment) | `orderKind=priorRound`, `orderStatus=done` | `priorRoundOf` |
-| `ds_add_risk` | Add risk | `ds_risk` | open deal (as assessment) | `orderKind=risk`, `orderStatus=open` | `riskOf` |
+| `ds_add_prior_round` | Add prior investment | `ds_prior_round` | `orderKind` eq `deal` (any stage) | `orderKind=priorRound`, `orderStatus=done` | `priorRoundOf` |
+| `ds_add_risk` | Add risk | `ds_risk` | `orderKind` eq `deal` (any stage) | `orderKind=risk`, `orderStatus=done` | `riskOf` |
 | `ds_record_participation` | Record participation | `ds_participation` | `orderKind` eq `deal`; `dealStage` eq `decision` | `orderKind=participation`, `orderStatus=done` | `ofDeal` |
 | `ds_record_monitoring` *(optional module)* | Record monitoring report | `ds_monitoring_report` | `orderKind` eq `deal`; `dealStage` eq `participation` | `orderKind=monitoringReport`, `orderStatus=done` | `ofDeal` |
 
@@ -99,6 +99,10 @@ Why the KPI fields are required: an **empty optional form field is not stored**,
 trigger input then keeps the literal text `{fieldName}` instead of a value. A required
 field cannot be empty. If a KPI must be optional for a customer, split it into its own
 form and its own trigger instead of making it optional here.
+
+Keep the KPI fields required as built. If a customer wants them looser, the agent
+setting up the workspace decides that for itself and records the decision and its
+reason in the run log; the tested build has them required.
 
 ## 4. Functions (deals scope, `onto_function_create`)
 

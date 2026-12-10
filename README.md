@@ -94,6 +94,28 @@ industry-solutions/granulatverlust-register/SKILL.md
                                           deadlines, reminders and export
 ```
 
+## Use cases
+
+Use cases show one business question answered with the platform skill — same MCP, a fixed
+scope layout, checked end to end:
+
+```
+use-cases/deal-screening-portfolio-monitoring/SKILL.md
+                                          Deal screening and portfolio monitoring for family
+                                          offices and small funds with many direct investment
+                                          requests: one deal record per request, a fixed
+                                          pipeline (intake to participation), rejections only
+                                          with a coded reason and written reasoning, weighted
+                                          1-5 criteria, deal KPIs (5-year multiple, growth
+                                          phase, valuation, burn rate and runway, prior
+                                          investments, risks with mitigation), co-investors,
+                                          intermediary commission due only on an actual closing,
+                                          optional portfolio-monitoring module
+  references/object-model.md              Scopes, types, properties, links with linkvalues
+  references/forms-actions.md             Forms, actions, functions, triggers (with the bodies that ran)
+  references/views-roles.md               Lists, start card, roles, optional untested rights variant
+```
+
 ## Using it
 
 **The starting point is `SKILL.md`.** It describes the onboarding route (registration, activation
@@ -130,6 +152,11 @@ the deadline, the survey form writes findings, photos and the next due date.
 **Renting a clubhouse or community hall?** → `industry-solutions/venue-rental-handover/SKILL.md`:
 one open service order per booking, handover and return protocols with meter readings, photos and
 two signatures, and defects reported on the venue.
+
+**Deal screening and portfolio monitoring for a family office or small fund?** →
+`use-cases/deal-screening-portfolio-monitoring/SKILL.md`: one deal record per inbound
+request, a fixed pipeline from intake to participation, rejections only with a coded reason
+and written reasoning, weighted criteria and deal KPIs, and an optional monitoring module.
 
 **New here and unsure what the platform does for you?** →
 `telesherpa-ontology-platform/references/best_practices/first-30-minutes.md`. It holds the complete build in 30 minutes,
