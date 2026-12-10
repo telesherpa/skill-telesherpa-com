@@ -41,10 +41,9 @@ answer in.
 - `../industry-solutions/<name>/SKILL.md` — one business per folder, built and played through
   end to end (shift planning, warehouse logistics, maintenance inspections, venue rental,
   art transport, conservation case files).
-- `../use-cases/<name>/SKILL.md` — one business question answered with the platform, checked
-  end to end. Currently: `../use-cases/deal-screening-portfolio-monitoring/SKILL.md` — deal
-  screening and portfolio monitoring for family offices and small funds that receive many
-  investment requests directly.
+Also there: `../industry-solutions/deal-screening-portfolio-monitoring/SKILL.md` — deal
+screening and portfolio monitoring for family offices and small funds that receive many
+investment requests directly.
 
 Read this file first, then load the bundle that matches the task.
 

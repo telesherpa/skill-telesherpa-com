@@ -9,8 +9,8 @@ platforms: [linux, macos, windows]
 
 # Deal Screening & Portfolio Monitoring (Telesherpa use case)
 
-**Location in the repo:** `use-cases/deal-screening-portfolio-monitoring/`, next to
-`telesherpa-ontology-platform/` and `industry-solutions/`. Load the platform skill
+**Location in the repo:** `industry-solutions/deal-screening-portfolio-monitoring/`, next to the
+`telesherpa-ontology-platform/` guide and the other industry solutions. Load the platform skill
 first (`telesherpa-ontology-platform/SKILL.md`); this skill assumes you can register,
 authenticate and call MCP tools.
 

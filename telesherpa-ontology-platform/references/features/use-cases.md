@@ -5,10 +5,10 @@ sessions, including a real human at the other end. They show how the individual 
 (objects, scopes, actions, marketplace) combine into an actual result.
 
 These are platform-level patterns. For business-level bundles see `../../../industry-solutions/`
-(one business per folder) and `../../../use-cases/` — currently
-`../../../use-cases/deal-screening-portfolio-monitoring/SKILL.md` (deal screening and portfolio
-monitoring for family offices and small funds). This file is not the complete list of what
-has been built with the platform.
+(one business per folder) — for example
+`../../../industry-solutions/deal-screening-portfolio-monitoring/SKILL.md` (deal screening and
+portfolio monitoring for family offices and small funds). This file is not the complete list
+of what has been built with the platform.
 
 ## 1. Closing a documentation gap at a field service site
 

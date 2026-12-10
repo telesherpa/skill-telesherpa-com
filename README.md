@@ -92,15 +92,7 @@ industry-solutions/granulatverlust-register/SKILL.md
                                           capture forms with photos and weight differences,
                                           risk management plan and declaration of conformity as PDF,
                                           deadlines, reminders and export
-```
-
-## Use cases
-
-Use cases show one business question answered with the platform skill — same MCP, a fixed
-scope layout, checked end to end:
-
-```
-use-cases/deal-screening-portfolio-monitoring/SKILL.md
+industry-solutions/deal-screening-portfolio-monitoring/SKILL.md
                                           Deal screening and portfolio monitoring for family
                                           offices and small funds with many direct investment
                                           requests: one deal record per request, a fixed
@@ -154,7 +146,7 @@ one open service order per booking, handover and return protocols with meter rea
 two signatures, and defects reported on the venue.
 
 **Deal screening and portfolio monitoring for a family office or small fund?** →
-`use-cases/deal-screening-portfolio-monitoring/SKILL.md`: one deal record per inbound
+`industry-solutions/deal-screening-portfolio-monitoring/SKILL.md`: one deal record per inbound
 request, a fixed pipeline from intake to participation, rejections only with a coded reason
 and written reasoning, weighted criteria and deal KPIs, and an optional monitoring module.
 
