@@ -38,11 +38,11 @@ answer in.
 
 - `telesherpa-ontology-platform/SKILL.md` (this file) — the platform: MCP access, onboarding,
   scopes and rights, actions, views, billing.
-- `industry-solutions/<name>/SKILL.md` — one business per folder, built and played through
+- `../industry-solutions/<name>/SKILL.md` — one business per folder, built and played through
   end to end (shift planning, warehouse logistics, maintenance inspections, venue rental,
   art transport, conservation case files).
-- `use-cases/<name>/SKILL.md` — one business question answered with the platform, checked
-  end to end. Currently: `use-cases/deal-screening-portfolio-monitoring/SKILL.md` — deal
+- `../use-cases/<name>/SKILL.md` — one business question answered with the platform, checked
+  end to end. Currently: `../use-cases/deal-screening-portfolio-monitoring/SKILL.md` — deal
   screening and portfolio monitoring for family offices and small funds that receive many
   investment requests directly.
 
@@ -123,7 +123,7 @@ The numbers to quote: `ontouser_scope_index` (scopes), `onto_scope_index`
 (`obj_count`, `user_count`, `manager_count`), `onto_property_def_index`,
 `onto_settings_list`, `onto_actiondef_list`, `onto_trigger_index`, `onto_object_index`.
 Per-phase gates, status vocabulary and the observed failure patterns:
-`industry-solutions/shift-planning/references/definition-of-done.md`.
+`../industry-solutions/shift-planning/references/definition-of-done.md`.
 
 ## Onboarding (zero-touch)
 
