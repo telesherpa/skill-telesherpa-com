@@ -7,7 +7,7 @@ license: MIT
 platforms: [linux, macos, windows]
 ---
 
-# Deal Screening & Portfolio Monitoring (Telesherpa use case)
+# Deal Screening & Portfolio Monitoring (Telesherpa industry solution)
 
 **Location in the repo:** `industry-solutions/deal-screening-portfolio-monitoring/`, next to the
 `telesherpa-ontology-platform/` guide and the other industry solutions. Load the platform skill
