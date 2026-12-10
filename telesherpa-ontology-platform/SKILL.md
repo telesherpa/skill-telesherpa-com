@@ -34,6 +34,20 @@ answer in.
   otherwise English. German text inside this file that appears in quotation marks is a quoted UI
   string or an original error message, not a demand to speak German.
 
+## Where this guide sits
+
+- `telesherpa-ontology-platform/SKILL.md` (this file) — the platform: MCP access, onboarding,
+  scopes and rights, actions, views, billing.
+- `industry-solutions/<name>/SKILL.md` — one business per folder, built and played through
+  end to end (shift planning, warehouse logistics, maintenance inspections, venue rental,
+  art transport, conservation case files).
+- `use-cases/<name>/SKILL.md` — one business question answered with the platform, checked
+  end to end. Currently: `use-cases/deal-screening-portfolio-monitoring/SKILL.md` — deal
+  screening and portfolio monitoring for family offices and small funds that receive many
+  investment requests directly.
+
+Read this file first, then load the bundle that matches the task.
+
 ## Principle: everything via MCP
 
 - Endpoint: `https://mcp.telesherpa.com` (Streamable HTTP).
