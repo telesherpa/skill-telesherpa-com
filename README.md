@@ -106,6 +106,13 @@ industry-solutions/deal-screening-portfolio-monitoring/SKILL.md
   references/object-model.md              Scopes, types, properties, links with linkvalues
   references/forms-actions.md             Forms, actions, functions, triggers (with the bodies that ran)
   references/views-roles.md               Lists, start card, roles, optional rights variant
+industry-solutions/fundingsherpa/SKILL.md
+                                          Fundingsherpa: the funding catalogue. 2.530
+                                          programmes, 1.151 calls and 19.885 conditions from the
+                                          German Förderdatenbank and the EU Funding & Tenders
+                                          portal; near-miss matching of a project against the
+                                          conditions, budgetScope honesty rule, and the claims the
+                                          data does not support
 ```
 
 ## Using it
@@ -118,6 +125,11 @@ by email code, login) and links a detailed reference for every topic.
 shifts from templates, staff self-service through a team door, notifications to affected
 people only, monthly planned-vs-actual CSV for payroll — in phases, from intake to
 acceptance.
+
+**Answering funding questions?** → `industry-solutions/fundingsherpa/SKILL.md`. The catalogue
+is a populated product, not a template: search by subject, read the conditions, classify every
+one as met / not met / unknown, and answer as a matrix with the single change that would unlock
+each near miss.
 
 **Building a granulate loss register under Regulation (EU) 2025/2365?** →
 `industry-solutions/granulatverlust-register/SKILL.md`. Work and archive scopes, sites down to

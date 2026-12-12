@@ -413,11 +413,12 @@ Every feature has its own detailed reference under `references/features/`:
   differences, risk management plan and declaration of conformity as PDF, deadlines and export:
   `../industry-solutions/granulatverlust-register/SKILL.md`
 
-- **Funding catalogue (read access)** — a scope of 2.530 programmes, 1.151 calls and 19.885
-  conditions from the German Förderdatenbank and the EU Funding & Tenders portal. Read
-  `references/funding-catalog.md` **before** answering any funding question: it names the
-  four object types, the fields, the query recipes and the rules about what you must not
-  claim (`budgetScope`, `mergedInto`, empty `topicCodes`, totals).
+- **Industry solution: Fundingsherpa** — the funding catalogue, a populated scope of 2.530
+  programmes, 1.151 calls and 19.885 conditions from the German Förderdatenbank and the EU
+  Funding & Tenders portal. Read `../industry-solutions/fundingsherpa/SKILL.md` **before**
+  answering any funding question: it names the four object types, the fields, the query
+  recipes and the rules about what you must not claim (`budgetScope`, `mergedInto`, empty
+  `topicCodes`, totals).
 
 - **Industry solution: shift planning** — the same platform, built once for restaurants and
   other shift-based businesses: three scopes (master data, planning, team), shifts from
