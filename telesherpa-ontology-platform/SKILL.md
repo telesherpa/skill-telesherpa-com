@@ -44,6 +44,9 @@ answer in.
 Also there: `../industry-solutions/deal-screening-portfolio-monitoring/SKILL.md` — deal
 screening and portfolio monitoring for family offices and small funds that receive many
 investment requests directly.
+Also there: `../industry-solutions/fundingsherpa/SKILL.md` — the funding catalogue as a
+populated product (2.530 programmes, 1.151 calls, 19.885 conditions from the German
+Förderdatenbank and the EU portal), with the near-miss method for matching a project.
 
 Read this file first, then load the bundle that matches the task.
 
