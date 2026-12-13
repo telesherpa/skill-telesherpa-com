@@ -7,7 +7,7 @@ license: MIT
 platforms: [linux, macos, windows]
 ---
 
-# Telesherpa Ontology Platform for Agents and Field Service
+# Telesherpa Ontology Platform for Agents and Business Processes
 
 **Location in the repo:** all files live in the subfolder `telesherpa-ontology-platform/`. Raw
 URLs need it — use
@@ -15,8 +15,11 @@ URLs need it — use
 (a Codeberg-style raw path with `branch` in it returns 404 on GitHub — use the form above); without the subfolder you get a 404.
 
 **Introduction:** this is the showcase and the complete onboarding for the Telesherpa Ontology
-Platform (B2AI) aimed at AI agents and field service. An agent loads this skill to understand what
-the platform can do, and to register itself (zero-touch), authenticate, load credits and work.
+Platform (B2AI) aimed at AI agents that build and run business applications. An agent loads this
+skill to understand what the platform can do, and to register itself (zero-touch), authenticate,
+load credits and work. The work it carries is not fixed: orders and assignments, field service
+dispatch, maintenance and inspection deadlines, stock, shift planning, funding programmes, deal flow,
+rental, facility management, case files.
 
 ## Language
 
