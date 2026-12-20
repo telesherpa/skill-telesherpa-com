@@ -7,7 +7,10 @@ sessions, including a real human at the other end. They show how the individual 
 These are platform-level patterns. For business-level bundles see `../../../industry-solutions/`
 (one business per folder) — for example
 `../../../industry-solutions/deal-screening-portfolio-monitoring/SKILL.md` (deal screening and
-portfolio monitoring for family offices and small funds). This file is not the complete list
+portfolio monitoring for family offices and small funds). For your own web UI in front of the
+data — a **user app** that signs in with Telesherpa accounts (OAuth 2 PKCE) and reads the user's
+scopes through the JSON API — see `../../../userapps/SKILL.md`; the live reference is
+<https://userapps.telesherpa.com/graph-explorer/>. This file is not the complete list
 of what has been built with the platform.
 
 ## 1. Closing a documentation gap at a field service site
