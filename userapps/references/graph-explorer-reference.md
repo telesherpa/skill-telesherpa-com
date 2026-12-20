@@ -21,7 +21,7 @@ It shows what a user app can do with nothing but static files and the JSON endpo
    neighbourhood view fills up without pulling the whole scope.
 5. **Canvas graph** – a simple force simulation (Coulomb repulsion between nodes, spring along
    edges, cooling alpha), drawn on a `<canvas>` with pan, zoom, drag, click to select, hover
-   tooltip, double-click to expand. Node radius follows the node's degree.
+   tooltip, double-click or Shift-click to expand two levels. Node radius follows the node's degree.
 6. **Colours by type** – assigned in order of appearance: the first types take the palette in order
    (16 fixed colours), later ones get a golden-angle hue on a fixed lightness; per scope the
    assignment restarts. Stable within a scope and clearly distinguishable for small type counts.
@@ -30,10 +30,15 @@ It shows what a user app can do with nothing but static files and the JSON endpo
    degree, top 12 as suggestions; clicking centres and selects the node.
 9. **Detail panel** – `ontouser/object/show/<udid>?format=json`: type badge, scope, every non-empty
    property as a table, plus the neighbours from the loaded graph — click one to jump there.
-10. **Expand** – "Load neighbours" or a double-click calls `graph/<udid>?format=json&depth=1&limit=40`
-    and merges the answer (nodes + edges) into the graph. **Aggregate nodes** (`agg_…`, see
-    `api-endpoints.md`) are expanded by the same call and then removed from the view; hovering an
-    aggregate node never calls `object/show`.
+10. **Expand** – "Load neighbours" calls `graph/<udid>?format=json&depth=1&limit=40`; a double-click
+    or Shift-click on a node loads **two** levels (`depth=2`). Either way the answer (nodes + edges)
+    is merged into the graph. `depth` is the only dial that shapes the answer: the endpoint parses
+    `limit`, but the server currently does not apply it (it caps links per object at 500 and
+    aggregates from 20 links of the same kind), and the client stops adding nodes at 1200. The
+    traversal does **not** descend into aggregate nodes, so `depth=2` on a ship still shows its
+    visits only as one `agg_…` node until that aggregate is expanded by its own click.
+    **Aggregate nodes** (`agg_…`, see `api-endpoints.md`) are expanded by the same call and then
+    removed from the view; hovering an aggregate node never calls `object/show`.
 11. **Refresh and session** – the API wrapper refreshes shortly before expiry and once on a `401`;
     if that fails the sign-in screen returns. "Sign out" drops the tokens and reloads the page.
 

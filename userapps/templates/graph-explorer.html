@@ -74,7 +74,7 @@
 <div id="login" class="login">
   <div class="card">
     <h1>Graph Explorer</h1>
-    <p>Explore the objects you can read as a graph. Click a node to centre it, hover to see its properties, double-click to load its neighbours.</p>
+    <p>Explore the objects you can read as a graph. Click a node to centre it, hover to see its properties, double-click (or Shift-click) to load two levels of neighbours.</p>
     <button class="primary" id="btnLogin">Sign in with Telesherpa</button>
     <div class="err" id="loginErr"></div>
   </div>
@@ -388,9 +388,9 @@
     });
   }
 
-  async function expand(id, limit) {
+  async function expand(id, limit, depth) {
     try {
-      var d = await api("/onto/object/graph/" + id + "?format=json&depth=1&limit=" + (limit || 30));
+      var d = await api("/onto/object/graph/" + id + "?format=json&depth=" + (depth || 1) + "&limit=" + (limit || 30));
       (d.nodes || []).forEach(function (n) {
         if (G.nodes.size >= 1200 && !G.nodes.has(n.id)) return;
         addNode({ id: n.id, name: n.name, type: n.type, scope: n.scope || (d.scope_names && d.scope_names[n.scope_id]) || "" });
@@ -592,6 +592,7 @@
     var btn = el("button", "small", "Load neighbours");
     btn.onclick = function () { expand(n.id, 40).then(function () { renderDetail(n); }); };
     box.appendChild(btn);
+    box.appendChild(el("div", "hint", "Double-click or Shift-click a node: two levels."));
 
     var d = null;
     try { d = await loadDetail(n.id); } catch (e) { /* ignore */ }
@@ -723,7 +724,7 @@
       var r = cv.getBoundingClientRect();
       var mx = ev.clientX - r.left, my = ev.clientY - r.top;
       var n = hitNode(mx, my);
-      if (n) { down = { x: ev.clientX, y: ev.clientY, node: true }; selectNode(n); return; }
+      if (n) { down = { x: ev.clientX, y: ev.clientY, node: true }; selectNode(n); if (ev.shiftKey) expand(n.id, 40, 2); return; }
       down = { x: ev.clientX, y: ev.clientY, node: false };
       drag = { startX: ev.clientX, startY: ev.clientY, vx: view.x, vy: view.y };
       cv.classList.add("dragging");
@@ -765,7 +766,7 @@
     cv.addEventListener("dblclick", function (ev) {
       var r = cv.getBoundingClientRect();
       var n = hitNode(ev.clientX - r.left, ev.clientY - r.top);
-      if (n) expand(n.id, 40);
+      if (n) expand(n.id, 40, 2);
     });
   }
 
