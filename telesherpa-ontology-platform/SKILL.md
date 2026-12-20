@@ -50,6 +50,10 @@ investment requests directly.
 Also there: `../industry-solutions/fundingsherpa/SKILL.md` — the funding catalogue as a
 populated product (2.530 programmes, 1.151 calls, 19.885 conditions from the German
 Förderdatenbank and the EU portal), with the near-miss method for matching a project.
+- `../userapps/SKILL.md` — build and host a **user app**: the customer's own web UI, one static
+  HTML file that signs in with Telesherpa accounts (OAuth 2 code + PKCE) and reads the user's
+  scopes and objects through the JSON API — hosted under `userapps.telesherpa.com/<slug>/` or on
+  the customer's own server. Live reference: <https://userapps.telesherpa.com/graph-explorer/>
 
 Read this file first, then load the bundle that matches the task.
 

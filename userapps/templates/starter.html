@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My App · Telesherpa</title>
+<style>
+  /* Minimal starter: header, object list, detail panel. Style freely. */
+  :root { --bg:#0f1419; --panel:#161d24; --line:#26313c; --fg:#e6edf3; --mut:#8b98a9; --acc:#7c3aed; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  button.primary { background:var(--acc); border-color:var(--acc); color:#fff; }
+  select { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+  .hid { display:none !important; }
+  .login { height:100vh; display:flex; align-items:center; justify-content:center; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:26px 30px; max-width:420px; }
+  .err { color:#f87171; margin-top:10px; min-height:1.2em; }
+  header { display:flex; gap:12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header .brand { font-weight:600; margin-right:auto; }
+  .main { display:grid; grid-template-columns:340px 1fr; gap:12px; padding:12px; height:calc(100vh - 52px); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; }
+  .row { padding:6px 8px; border-radius:6px; cursor:pointer; display:flex; gap:8px; align-items:baseline; }
+  .row:hover { background:#1e2935; }
+  .row .typ { color:var(--mut); font-size:12px; margin-left:auto; }
+  .lbl { color:var(--mut); font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin:6px 0; }
+  table { border-collapse:collapse; width:100%; }
+  td { padding:4px 6px; vertical-align:top; border-bottom:1px solid var(--line); }
+  td.k { color:var(--mut); width:38%; }
+</style>
+</head>
+<body>
+
+<!-- Sign-in screen -->
+<div id="login" class="login">
+  <div class="card">
+    <h1>My App</h1>
+    <p>Sign in with your Telesherpa account to see the scopes you can read.</p>
+    <button class="primary" id="btnLogin">Sign in with Telesherpa</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app" class="hid">
+  <header>
+    <div class="brand">My App</div>
+    <select id="scopeSel" title="Scope"></select>
+    <span id="whoTxt"></span>
+    <button id="btnOut">Sign out</button>
+  </header>
+  <div class="main">
+    <div class="panel">
+      <div class="lbl">Objects</div>
+      <div id="objects"></div>
+      <button id="btnMore" class="hid">Load more</button>
+      <div id="status" class="lbl"></div>
+    </div>
+    <div class="panel">
+      <div id="detail"><div class="lbl">Select an object.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ── The two constants you must set. The redirect URI must be registered
+  //    by Telesherpa (service request) and match REDIRECT character for character.
+  var CLIENT_ID = "YOUR_CLIENT_ID";
+  var REDIRECT = location.origin + location.pathname;
+
+  // Never call app.telesherpa.com directly: the platform sends no CORS headers.
+  // Both paths are proxied on your own origin (/api/... and /oauth/...).
+  var API = "/api", OAUTH = "/oauth";
+
+  var tok = null;            // { access, refresh, expires } — memory only
+  var scope = null;          // the selected scope object
+  var page = 1, limit = 100, got = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;   // text only, never innerHTML
+    return e;
+  }
+
+  // ── OAuth 2 authorisation code + PKCE (S256) ──────────────────────────
+  function b64url(bytes) {
+    return btoa(String.fromCharCode.apply(null, bytes))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function rnd(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+
+  async function doLogin() {
+    var verifier = b64url(rnd(48));
+    var state = b64url(rnd(16));
+    sessionStorage.setItem("myapp_verifier", verifier);
+    sessionStorage.setItem("myapp_state", state);
+    var digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+    var q = new URLSearchParams({
+      response_type: "code", client_id: CLIENT_ID, redirect_uri: REDIRECT,
+      state: state, code_challenge: b64url(new Uint8Array(digest)), code_challenge_method: "S256"
+    });
+    location.href = "https://app.telesherpa.com/de/ontouser/oauth/authorize?" + q.toString();
+  }
+
+  async function completeLogin(q) {
+    if (q.get("state") !== sessionStorage.getItem("myapp_state")) throw new Error("State mismatch — please sign in again.");
+    var verifier = sessionStorage.getItem("myapp_verifier");
+    sessionStorage.removeItem("myapp_verifier");
+    sessionStorage.removeItem("myapp_state");
+    var r = await fetch(OAUTH + "/token", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ grant_type: "authorization_code", code: q.get("code"),
+                             code_verifier: verifier, client_id: CLIENT_ID })
+    });
+    if (!r.ok) throw new Error("Token exchange failed (HTTP " + r.status + ")");
+    var d = await r.json();
+    tok = { access: d.access_token, refresh: d.refresh_token, expires: Date.now() + (d.expires_in || 900) * 1000 };
+  }
+
+  async function refreshToken() {
+    // One attempt only; the refresh token rotates and the old one dies.
+    var r = await fetch(API + "/ontouser/user/token_refresh?format=json", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ grant_type: "refresh_token", refresh_token: tok.refresh })
+    });
+    if (!r.ok) throw new Error("Session expired — please sign in again.");
+    var d = await r.json();
+    tok.access = d.access_token || d.token;
+    if (d.refresh_token) tok.refresh = d.refresh_token;
+    tok.expires = Date.now() + (d.expires_in || 36000) * 1000;
+  }
+
+  async function api(path, opts, retry) {
+    opts = opts || {};
+    if (!tok) throw new Error("Not signed in.");
+    if (Date.now() > tok.expires - 30000) { try { await refreshToken(); } catch (e) {} }
+    var headers = Object.assign({}, opts.headers || {}, { "Authorization": "Bearer " + tok.access });
+    var r = await fetch(API + path, Object.assign({}, opts, { headers: headers }));
+    if (r.status === 401 && retry !== false) { await refreshToken(); return api(path, opts, false); }
+    if (!r.ok) throw new Error("HTTP " + r.status + " — " + path);
+    return r.json();
+  }
+
+  // ── Screens ─────────────────────────────────────────────────────────────
+  async function startApp() {
+    $("login").classList.add("hid");
+    $("app").classList.remove("hid");
+
+    try {
+      var p = await api("/ontouser/user/profile?format=json");
+      var me = p.data || p;
+      $("whoTxt").textContent = me.displayname || me.email || "";
+    } catch (e) { $("whoTxt").textContent = ""; }
+
+    // Scopes: show only what this account may read.
+    var sc = await api("/ontouser/scope?format=json");
+    var all = (sc.own || []).concat(sc.public || []);
+    var seen = {}, scopes = [];
+    all.forEach(function (s) {
+      if (s && !seen[s.id] && (s.can_read === 1 || s.can_read === true || s.can_read === "1")) { seen[s.id] = 1; scopes.push(s); }
+    });
+    var sel = $("scopeSel");
+    sel.textContent = "";
+    if (!scopes.length) { $("status").textContent = "No readable scopes found."; return; }
+    scopes.forEach(function (s) {
+      var o = document.createElement("option");
+      o.value = String(s.id);
+      o.textContent = s.name;
+      sel.appendChild(o);
+    });
+    sel.onchange = function () { selectScope(scopes.find(function (x) { return String(x.id) === sel.value; })); };
+    selectScope(scopes[0]);
+  }
+
+  function selectScope(s) {
+    scope = s;
+    page = 1; got = 0;
+    $("objects").textContent = "";
+    $("detail").textContent = "";
+    $("detail").appendChild(el("div", "lbl", "Select an object."));
+    $("status").textContent = "Loading " + s.name + " …";
+    loadPage();
+  }
+
+  // Object list: no total in the answer — page until a page returns fewer than limit.
+  async function loadPage() {
+    try {
+      var d = await api("/onto/object/index?format=json&limit=" + limit + "&page=" + page +
+                        "&col_scope=" + encodeURIComponent(scope.name));
+      var objs = d.objects || [];
+      objs.forEach(function (o) {
+        var row = el("div", "row");
+        row.appendChild(el("span", "", o.name || "(unnamed)"));
+        row.appendChild(el("span", "typ", o.type_name || ""));
+        row.onclick = function () { showDetail(o.udid); };
+        $("objects").appendChild(row);
+      });
+      got += objs.length;
+      page++;
+      $("btnMore").classList.toggle("hid", objs.length < limit);
+      $("status").textContent = got + " loaded" + (objs.length < limit ? "" : " — more available");
+    } catch (e) { $("status").textContent = "Error: " + e.message; }
+  }
+
+  // Detail: /ontouser/object/show is the JSON detail.
+  async function showDetail(udid) {
+    var box = $("detail");
+    box.textContent = "";
+    box.appendChild(el("div", "lbl", "Loading …"));
+    var d;
+    try { d = await api("/ontouser/object/show/" + udid + "?format=json"); }
+    catch (e) { box.textContent = ""; box.appendChild(el("div", "lbl", "Error: " + e.message)); return; }
+    var o = d.object || d;
+    box.textContent = "";
+    box.appendChild(el("h2", "", o.name || udid));
+    box.appendChild(el("div", "lbl", (o.type_label || o.type || "") + (o.scope_name ? " · " + o.scope_name : "")));
+
+    var props = o.properties || {};
+    var tbl = el("table");
+    Object.keys(props).forEach(function (k) {
+      var v = props[k] && (props[k].value !== undefined ? props[k].value : props[k]);
+      if (v === null || v === undefined || String(v).trim() === "") return;
+      var tr = el("tr");
+      tr.appendChild(el("td", "k", k));
+      tr.appendChild(el("td", "", String(v)));
+      tbl.appendChild(tr);
+    });
+    box.appendChild(tbl);
+
+    // Neighbours via one graph call (depth 1). Aggregate nodes (agg_...) are groups —
+    // expand them with the same endpoint; here we only list their label.
+    var btn = el("button", "", "Load neighbours");
+    btn.onclick = async function () {
+      var g = await api("/onto/object/graph/" + udid + "?format=json&depth=1&limit=40");
+      var list = el("div");
+      list.appendChild(el("div", "lbl", "Neighbours (" + ((g.nodes || []).length - 1) + ")"));
+      (g.nodes || []).forEach(function (n) {
+        if (n.id === udid) return;
+        var row = el("div", "row");
+        row.appendChild(el("span", "", n.name || n.id));
+        row.appendChild(el("span", "typ", n.aggregated ? "group" : (n.type || "")));
+        if (!n.aggregated && /^[0-9a-f]{32}$/i.test(n.id)) row.onclick = function () { showDetail(n.id); };
+        list.appendChild(row);
+      });
+      box.appendChild(list);
+    };
+    box.appendChild(btn);
+  }
+
+  // ── Boot: handle the returning code, otherwise show the sign-in ─────────
+  async function boot() {
+    $("btnLogin").onclick = function () { doLogin().catch(function (e) { $("loginErr").textContent = e.message; }); };
+    $("btnOut").onclick = function () { tok = null; location.href = location.pathname; };
+    $("btnMore").onclick = function () { loadPage(); };
+
+    var q = new URLSearchParams(location.search);
+    if (q.get("code") && q.get("state")) {
+      try {
+        await completeLogin(q);
+        history.replaceState(null, "", location.pathname);   // keep the code out of history
+      } catch (e) {
+        $("loginErr").textContent = e.message;
+        return;
+      }
+    }
+    if (!tok) { $("login").classList.remove("hid"); return; }
+    try { await startApp(); }
+    catch (e) { $("loginErr").textContent = e.message; $("login").classList.remove("hid"); $("app").classList.add("hid"); }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

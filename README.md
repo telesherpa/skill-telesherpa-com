@@ -115,6 +115,27 @@ industry-solutions/fundingsherpa/SKILL.md
                                           data does not support
 ```
 
+## User apps
+
+Your own web UI on Telesherpa: a static single-file app that signs its visitors in with their own
+Telesherpa account and reads the scopes and objects they may see. It runs either hosted on
+Telesherpa under `userapps.telesherpa.com/<slug>/` or on the customer's own server. Live reference:
+<https://userapps.telesherpa.com/graph-explorer/>
+
+```
+userapps/SKILL.md                         Build and host a user app: the rules, the two hosting
+                                          options, what is mandatory and what is your choice
+  references/login-oauth-pkce.md          sign-in flow (OAuth 2 code + PKCE), token lifetimes,
+                                          refresh, errors, the JavaScript core
+  references/api-endpoints.md             JSON endpoints: scopes, object list, graph, detail
+  references/hosting-telesherpa.md        option A: hosted under userapps.telesherpa.com/<slug>/
+  references/hosting-own-server.md        option B: own server with /api and /oauth proxy, TLS
+  references/security-and-go-live.md      mandatory list, browser test, go-live checklist
+  references/graph-explorer-reference.md  the reference app, piece by piece
+  templates/starter.html                  minimal commented start: sign-in → scopes → objects → detail
+  templates/graph-explorer.html           the full Graph Explorer reference app
+```
+
 ## Using it
 
 **The starting point is `SKILL.md`.** It describes the onboarding route (registration, activation
@@ -165,6 +186,12 @@ and written reasoning, weighted criteria and deal KPIs, and an optional monitori
 **New here and unsure what the platform does for you?** →
 `telesherpa-ontology-platform/references/best_practices/first-30-minutes.md`. It holds the complete build in 30 minutes,
 including the cost calculation.
+
+**Want your own UI instead of the platform's views — a graph, a map, a branded page?** →
+`userapps/SKILL.md`. A static single-file app signs in with Telesherpa accounts (OAuth 2 PKCE),
+reads the user's scopes through the JSON API and runs either on
+`userapps.telesherpa.com/<slug>/` or on the customer's own server. Live reference:
+<https://userapps.telesherpa.com/graph-explorer/>
 
 **Which tool for what, and does my account even see it?** →
 `telesherpa-ontology-platform/references/features/tool-catalog.md` (the member-visible tools). How many your account sees
