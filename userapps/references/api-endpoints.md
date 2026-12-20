@@ -40,7 +40,7 @@ except the token exchange (which sends the code instead, see `login-oauth-pkce.m
   one object, the graph does not return them individually but as one placeholder node:
 
   ```json
-  { "id": "agg_d0c93fd9e46311f191bbbc2411177ef8_concerns_portVisit",
+  { "id": "agg_0123456789abcdef0123456789abcdef_concerns_portVisit",
     "name": "28 × portVisit", "type": "portVisit", "count": 28, "aggregated": true }
   ```
 
@@ -74,8 +74,8 @@ except the token exchange (which sends the code instead, see `login-oauth-pkce.m
 
 | Response | Meaning | What the app does |
 |---|---|---|
-| `401` on an API call | token expired or revoked | one refresh, retry once; then drop the session and show sign-in |
-| `403` | this account may not read here | show "no access", do not retry differently |
+| `403` with `{"result":"Error","error":"Not authorized"}` | no token, token expired or revoked (the API does not answer `401`) | one refresh, retry once; then drop the session and show sign-in |
+| `403` with any other `error` text | this account may not read here | show "no access" as an answer; do not refresh, do not retry differently |
 | empty list (200) | no data within this account's rights | show "nothing here" — that is an answer, not an error |
 | `400` on `/oauth/token` with `invalid_grant` | code reused, expired, wrong verifier, client mismatch | restart the sign-in |
 | error page on `/oauth/authorize` | `client_id` / `redirect_uri` not registered or not identical | registration has to be corrected by Telesherpa (service request) |

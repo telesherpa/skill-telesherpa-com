@@ -39,8 +39,10 @@ It shows what a user app can do with nothing but static files and the JSON endpo
     visits only as one `agg_…` node until that aggregate is expanded by its own click.
     **Aggregate nodes** (`agg_…`, see `api-endpoints.md`) are expanded by the same call and then
     removed from the view; hovering an aggregate node never calls `object/show`.
-11. **Refresh and session** – the API wrapper refreshes shortly before expiry and once on a `401`;
-    if that fails the sign-in screen returns. "Sign out" drops the tokens and reloads the page.
+11. **Refresh and session** – the API wrapper refreshes shortly before expiry and once when the API
+    answers `403` with `"error": "Not authorized"` (the API does not use `401`); concurrent calls
+    share one in-flight refresh (`refreshPromise`), because the refresh token rotates. If that fails
+    the sign-in screen returns. "Sign out" drops the tokens and reloads the page.
 
 ## Structure of the file
 

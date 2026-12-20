@@ -8,7 +8,7 @@
 | Tokens in memory only; `sessionStorage` at most for verifier and state | dev tools → Application → Local Storage is empty for the app's origin |
 | No secrets in the app | search the files for `client_secret`, `api_key`, `Bearer`, tokens — there is only the visitor's own token at runtime |
 | All API calls same-origin via `/api/...` and `/oauth/...` | dev tools → Network: no request to `app.telesherpa.com` except the navigation to `/ontouser/oauth/authorize` |
-| One refresh attempt after a `401`, then drop the session; never two refreshes at once | look at `api()` / `refreshToken()`; a double click must not start two refreshes |
+| One refresh attempt after a missing/expired token (`403` with `"error": "Not authorized"` — the API does not use `401`), then drop the session; never two refreshes at once | look at `api()` / `refreshToken()`; a double click must not start two refreshes (one shared `refreshPromise`) |
 | Only scopes with `can_read` are shown; empty list and `403` are displayed as answers | open the app with a member account that has one scope read and one not |
 | `redirect_uri` is https and exactly the registered value | compare with the service request; a single differing character fails |
 | API values are rendered as text, not as HTML | view source: `textContent` / text nodes, no `innerHTML` with `d.*` |
@@ -63,7 +63,7 @@ And on your own domain check the proxy (option B):
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://apps.example.com/api/ontouser/scope?format=json'
-# 401 = proxy reaches the API (JSON error, no token) · anything HTML or 404 = proxy wrong
+# 403 = proxy reaches the API (JSON {"result":"Error","error":"Not authorized"}, no token) · anything HTML or 404 = proxy wrong
 ```
 
 ## Go-live checklist

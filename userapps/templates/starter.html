@@ -123,17 +123,35 @@
     tok = { access: d.access_token, refresh: d.refresh_token, expires: Date.now() + (d.expires_in || 900) * 1000 };
   }
 
-  async function refreshToken() {
+  var refreshPromise = null;   // single flight: only one refresh at a time
+
+  function refreshToken() {
     // One attempt only; the refresh token rotates and the old one dies.
-    var r = await fetch(API + "/ontouser/user/token_refresh?format=json", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ grant_type: "refresh_token", refresh_token: tok.refresh })
-    });
-    if (!r.ok) throw new Error("Session expired — please sign in again.");
-    var d = await r.json();
-    tok.access = d.access_token || d.token;
-    if (d.refresh_token) tok.refresh = d.refresh_token;
-    tok.expires = Date.now() + (d.expires_in || 36000) * 1000;
+    if (refreshPromise) return refreshPromise;   // parallel callers share the same refresh
+    refreshPromise = (async function () {
+      try {
+        var r = await fetch(API + "/ontouser/user/token_refresh?format=json", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ grant_type: "refresh_token", refresh_token: tok.refresh })
+        });
+        if (!r.ok) throw new Error("Session expired — please sign in again.");
+        var d = await r.json();
+        tok.access = d.access_token || d.token;
+        if (d.refresh_token) tok.refresh = d.refresh_token;
+        tok.expires = Date.now() + (d.expires_in || 36000) * 1000;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+    return refreshPromise;
+  }
+
+  // A missing or expired token is HTTP 403 {"result":"Error","error":"Not authorized"} — never 401.
+  // Any other 403 (different error text) means "no access" and must not trigger a refresh.
+  async function isAuthFailure(r) {
+    if (r.status === 401) return true;
+    if (r.status !== 403) return false;
+    try { var d = await r.clone().json(); return !!d && d.error === "Not authorized"; } catch (e) { return false; }
   }
 
   async function api(path, opts, retry) {
@@ -142,7 +160,7 @@
     if (Date.now() > tok.expires - 30000) { try { await refreshToken(); } catch (e) {} }
     var headers = Object.assign({}, opts.headers || {}, { "Authorization": "Bearer " + tok.access });
     var r = await fetch(API + path, Object.assign({}, opts, { headers: headers }));
-    if (r.status === 401 && retry !== false) { await refreshToken(); return api(path, opts, false); }
+    if (retry !== false && await isAuthFailure(r)) { await refreshToken(); return api(path, opts, false); }
     if (!r.ok) throw new Error("HTTP " + r.status + " — " + path);
     return r.json();
   }

@@ -73,8 +73,8 @@ Traefik, a tiny Node/Python server) needs the same two rules: replace the prefix
   that does not allow proxy rules is therefore not a suitable place for the app.
 - **Check the proxy from the outside** before blaming the app:
   `curl -s -o /dev/null -w '%{http_code}\n' https://apps.example.com/api/ontouser/scope?format=json`
-  should answer `401` (the API's "no token" answer, JSON) — an HTML page or 404 means the proxy is
-  wrong.
+  should answer `403` with the JSON body `{"result":"Error","error":"Not authorized"}` (the API's
+  "no token" answer — it does not use `401`) — an HTML page or 404 means the proxy is wrong.
 - **Do not cache the proxy paths** in your web server or a CDN — responses depend on the
   `Authorization` header. Static files can be cached as you like.
 - **Hardening is yours:** standard security headers (`X-Content-Type-Options: nosniff`,

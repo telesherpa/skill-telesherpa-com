@@ -91,8 +91,11 @@ service request form on the platform): app name, `client_id` you want, exact `re
   `localStorage` or cookies.
 - All API calls through the app's own origin (`/api/...`, `/oauth/...`) — never directly to
   `app.telesherpa.com` from browser JavaScript.
-- One refresh attempt after a `401` (via `/api/ontouser/user/token_refresh?format=json`), then drop
-  the session and show the sign-in again. Do not refresh in parallel (tokens rotate and old ones die).
+- A missing or expired token comes back as HTTP `403` with `{"result":"Error","error":"Not authorized"}`
+  (the API does not answer `401`): one refresh attempt via `/api/ontouser/user/token_refresh?format=json`
+  and one retry, then drop the session and show the sign-in again. Any other `403` is "no access" —
+  show it as an answer. Do not refresh in parallel (tokens rotate and old ones die): share one
+  in-flight refresh (`refreshPromise`).
 - Respect the user's rights — show only scopes with `can_read`, send nothing but the visitor's own
   token, no hard-coded scope ids or udids.
 - No secrets in the client (see rule 5).

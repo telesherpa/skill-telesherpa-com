@@ -58,8 +58,10 @@ reference of your choice; a single service request does both (registration + hos
 6. **Keep the tokens in memory.** A JavaScript variable `tok = {access, refresh, expires}` is the
    whole store. `localStorage` is off limits; `sessionStorage` holds only verifier and state.
 
-7. **Refresh** — the access token lives 15 minutes. Renew it shortly before expiry, or on a `401`
-   (exactly one attempt, then retry the failed call once):
+7. **Refresh** — the code exchange issues a short-lived access token: 15 minutes (`expires_in: 900`).
+   A token renewed through `/ontouser/user/token_refresh` lives 10 hours (`expires_in: 36000`).
+   Renew shortly before expiry, or when a call answers HTTP `403` with `"error": "Not authorized"`
+   (the API does not use `401`; exactly one attempt, then retry the failed call once):
 
    ```
    POST /api/ontouser/user/token_refresh?format=json        (through the proxy)
@@ -71,9 +73,11 @@ reference of your choice; a single service request does both (registration + hos
    ```
 
    **The refresh token rotates on every use — the old one dies.** Never run two refreshes at the
-   same time (two tabs, parallel calls): the second one loses. The `/oauth/token` endpoint does
-   **not** know `grant_type=refresh_token` (it answers `unsupported_grant_type`); the refresh path
-   above is the only one.
+   same time (two tabs, parallel calls — e.g. a loop that fires several API calls at once): the
+   second one loses. Keep one shared in-flight promise (`refreshPromise`) and let every caller await
+   it — see `refreshToken()` in the JavaScript core below. The `/oauth/token` endpoint does **not**
+   know `grant_type=refresh_token` (it answers `unsupported_grant_type`); the refresh path above is
+   the only one.
 
 8. **Sign out** — drop the tokens and the app state. There is no server-side logout call to make;
    the visitor can revoke an app's access in their Telesherpa account. Reloading the page after
@@ -123,16 +127,34 @@ async function completeLogin(q) {
           expires: Date.now() + (d.expires_in || 900) * 1000 };
 }
 
-async function refreshToken() {
-  var r = await fetch(API + "/ontouser/user/token_refresh?format=json", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ grant_type: "refresh_token", refresh_token: tok.refresh })
-  });
-  if (!r.ok) throw new Error("Session expired — please sign in again.");
-  var d = await r.json();
-  tok.access = d.access_token || d.token;
-  if (d.refresh_token) tok.refresh = d.refresh_token;
-  tok.expires = Date.now() + (d.expires_in || 36000) * 1000;
+var refreshPromise = null;                            // single flight: only one refresh at a time
+
+function refreshToken() {
+  if (refreshPromise) return refreshPromise;          // concurrent callers await the same refresh
+  refreshPromise = (async function () {
+    try {
+      var r = await fetch(API + "/ontouser/user/token_refresh?format=json", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ grant_type: "refresh_token", refresh_token: tok.refresh })
+      });
+      if (!r.ok) throw new Error("Session expired — please sign in again.");
+      var d = await r.json();
+      tok.access = d.access_token || d.token;
+      if (d.refresh_token) tok.refresh = d.refresh_token;
+      tok.expires = Date.now() + (d.expires_in || 36000) * 1000;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
+}
+
+// A missing or expired token is HTTP 403 {"result":"Error","error":"Not authorized"} — never 401.
+// Every other 403 (different error text) means "no access" and must not trigger a refresh.
+async function isAuthFailure(r) {
+  if (r.status === 401) return true;
+  if (r.status !== 403) return false;
+  try { var d = await r.clone().json(); return !!d && d.error === "Not authorized"; } catch (e) { return false; }
 }
 
 async function api(path, opts, retry) {
@@ -141,7 +163,7 @@ async function api(path, opts, retry) {
   if (Date.now() > tok.expires - 30000) { try { await refreshToken(); } catch (e) {} }
   var headers = Object.assign({}, opts.headers || {}, { "Authorization": "Bearer " + tok.access });
   var r = await fetch(API + path, Object.assign({}, opts, { headers: headers }));
-  if (r.status === 401 && retry !== false) { await refreshToken(); return api(path, opts, false); }
+  if (retry !== false && await isAuthFailure(r)) { await refreshToken(); return api(path, opts, false); }
   if (!r.ok) throw new Error("HTTP " + r.status + " — " + path);
   return r.json();
 }
