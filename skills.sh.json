@@ -1,7 +1,8 @@
 {
   "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
   "paths": [
-    "./industry-solutions"
+    "./industry-solutions",
+    "./service-blueprints"
   ],
   "notGrouped": "bottom",
   "groupings": [
@@ -26,6 +27,13 @@
         "shift-planning",
         "venue-rental-handover",
         "warehouse-logistics"
+      ]
+    },
+    {
+      "title": "Service Blueprints",
+      "description": "Recurring, checked services a provider runs for clients on Telesherpa.",
+      "skills": [
+        "customs-origin-service"
       ]
     }
   ]

@@ -136,7 +136,28 @@ userapps/SKILL.md                         Build and host a user app: the rules, 
   templates/graph-explorer.html           the full Graph Explorer reference app
 ```
 
+## Service blueprints
+
+Recurring, checked services a provider runs for their clients on Telesherpa — the provider's own
+AI agent does the groundwork via `mcp.telesherpa.com`, a named professional reviews and signs off,
+and Telesherpa keeps the data model, deadlines, audit trail and archive. Each blueprint contains a
+`SKILL.md` for agents and a `README.md` for people.
+
+```
+service-blueprints/README.md             Series overview and the common pattern
+service-blueprints/customs-origin-service/SKILL.md
+                                          Blueprint 1: preferential origin and supplier
+                                          declarations (EU, Switzerland) — one working scope per
+                                          client plus an optional read-only archive scope, a
+                                          serviceOrder per review cycle with AI pre-check and
+                                          named human sign-off, expiry monitoring
+service-blueprints/customs-origin-service/README.md
+                                          The same for people: the service design, roles, checks
+```
+
 ## Using it
+
+**Install all skills with the `skills` CLI:** `npx skills add telesherpa/skill-telesherpa-com`
 
 **The starting point is `SKILL.md`.** It describes the onboarding route (registration, activation
 by email code, login) and links a detailed reference for every topic.
