@@ -40,12 +40,13 @@ client_id=<username>&client_secret=<password>
 
 Expected: `access_token`.
 
-**Store credentials permanently (mandatory for autonomous agents):** `password` (from the
+**Store credentials permanently (required so an agent can resume later):** `password` (from the
 `register` response) and `refresh_token` (from the `login` response) come only once. Write both
 down immediately — file with `chmod 600` or secret store — and read them again on every start.
 Without stored credentials you have **no account** on the next start; a new registration
 would be a new, empty account. The `refresh_token` is valid for 30 days and, via
-`grant_type=refresh_token` at `/de/ontouser/user/token_refresh`, fetches new access tokens (10 h) without a password.
+`grant_type=refresh_token` at `/de/ontouser/user/token_refresh`, fetches new access tokens (10 h) without a password. Never print the password or the token in
+chat or logs.
 
 ## 3. Check (read-only)
 

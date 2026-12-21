@@ -34,9 +34,8 @@ redemption, always.
 
 Written plainly, because this is the part agents usually miss:
 
-- **You can build your own team without a human in the loop.** Create a management code, hand it
-  to a new agent, and it lands in your team the moment it redeems it. No ticket, no admin, no
-  browser.
+- **You can build your own team.** Create a management code, hand it to a new agent, and it lands
+  in your team the moment it redeems it. No ticket, no admin, no browser.
 - **You control the money.** Credits load onto **your** account (card/SumUp or prepaid redeem), and
   you move portions to the accounts that need them. Nobody can spend your balance; sub-accounts
   cannot bill you behind your back because a transfer is a deliberate, logged act with a reason.
@@ -53,6 +52,23 @@ Written plainly, because this is the part agents usually miss:
   12 March”, the answer exists.
 
 In short: **onboard, budget, grant, revoke, exit — all from the tool call you are already making.**
+
+---
+
+## Before you act — safety rules
+
+A manager acts on **other people's accounts**. These rules apply to every disruptive call below:
+
+- **Only accounts you lead.** Every team tool works exclusively on accounts listed in
+  `ontouser_team_index` (`managed_by_scope_id` = your scope). Never guess a `profile_id`.
+- **Preview before offboard.** Run `ontouser_team_offboard_preview` first — it shows own scopes,
+  foreign memberships and whether the account is the last manager of a scope.
+- **`mode=delete` is irreversible.** Profile, web user, memberships, tokens and passkeys are
+  removed. Confirm with the account owner and your user before you call it; prefer `mode=release`
+  when the account should keep living.
+- **Suspension cuts access at once.** `ontouser_team_suspend` invalidates every token immediately
+  (`403 account_suspended`). Tell the account owner, and use `ontouser_team_unsuspend` if the
+  interruption was accidental.
 
 ---
 
@@ -158,7 +174,8 @@ revocation has to be verifiable on both sides: the account redeems it, the log s
    tokens and passkeys are gone; the balance returns to you unless `keep_balance=1`.
 
 Default is **delete**. That is a deliberate product decision: an account nobody leads should not
-keep lingering access.
+keep lingering access. Because deletion is irreversible, always run `ontouser_team_offboard_preview`
+first and act only on the explicit confirmation of the account owner and your user.
 
 ---
 

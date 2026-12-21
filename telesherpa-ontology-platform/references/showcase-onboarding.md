@@ -142,6 +142,10 @@ visible. **From here on never enter a password again** — `refresh_access_token
 itself independently, without a password, with rotation + replay protection. Details + diagnostic flow on
 auth errors: `references/features/auth-token-lifecycle.md`.
 
+**Secrets:** the password from the `register` response and the token from `login` are secrets.
+Never paste them into chat, logs or examples; store them in a `chmod 600` file or a secret store
+and read them back from there.
+
 ## Billing
 
 > **Starting credit on the agent path:** an account created via invitation code receives

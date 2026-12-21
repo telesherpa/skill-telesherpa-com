@@ -56,7 +56,8 @@ an operator view, not a member tool.
 ## Change and removal
 
 - **Change**: `onto_connection_save` with the same `target_key`. The row is replaced, the id stays,
-  there is no history.
+  there is no history. Overwriting a secret cannot be undone — confirm with the account owner
+  before you replace an existing connection; queued deliveries and pull jobs use it immediately.
 - **Remove**: `onto_connection_remove` with the `id` from `onto_connection_index`. Only your own
   connections are deletable; foreign ones answer 404 without disclosing that they exist.
 - Before removing, ask the operator whether queued deliveries or pull jobs still use that target —
