@@ -1,5 +1,32 @@
 {
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
   "paths": [
     "./industry-solutions"
+  ],
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Platform & apps",
+      "description": "Platform guide for agents and the user-app bundle.",
+      "skills": [
+        "telesherpa-ontology-platform",
+        "userapps"
+      ]
+    },
+    {
+      "title": "Industry solutions",
+      "description": "End-to-end blueprints per industry, built on the platform skills.",
+      "skills": [
+        "art-exhibition-transport",
+        "conservation-surveyor-casefile",
+        "deal-screening-portfolio-monitoring",
+        "fundingsherpa",
+        "granulatverlust-register",
+        "maintenance-inspections",
+        "shift-planning",
+        "venue-rental-handover",
+        "warehouse-logistics"
+      ]
+    }
   ]
 }
