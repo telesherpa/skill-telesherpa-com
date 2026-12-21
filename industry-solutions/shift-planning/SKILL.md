@@ -1,6 +1,6 @@
 ---
 name: shift-planning
-description: Use when an agent must set up shift planning for a restaurant or other shift-based business on Telesherpa — three scopes (master data, planning, team), shifts from templates, staff self-service (requests, swaps, clock in/out) through a team door, notifications to affected people only, and a monthly planned-vs-actual CSV for payroll. Also use when extending or auditing such a workspace.
+description: Use when an agent must set up shift planning for a restaurant or other shift-based business on Telesherpa — three scopes (master data, planning, team), shifts from templates, staff self-service (requests, swaps, clock in/out) through a team door, notifications to affected people only, and a monthly planned-vs-actual CSV for payroll. Also use when extending or auditing such a workspace. Keywords — Telesherpa ontology platform, MCP, AI agent, shift planning, rostering, scheduling, staff, time tracking, payroll.
 version: 1.2.3
 author: Telesherpa
 license: MIT

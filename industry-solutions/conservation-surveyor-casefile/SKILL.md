@@ -1,6 +1,6 @@
 ---
 name: conservation-surveyor-casefile
-description: Use when an agent must set up a slim conservation or surveyor case file on Telesherpa — three scopes (master data, cases, team), objects as assets, one open serviceOrder per case with the deadline on that order, views for overdue cases / due in a window from {today} to {today+30} / all open cases, start cards in the team scope, and a form that records a condition survey or site visit (findings, photos, signature, optional client confirmation signature, date, optional next due date) and updates the same open case. Also use when extending or auditing such a workspace.
+description: Use when an agent must set up a slim conservation or surveyor case file on Telesherpa — three scopes (master data, cases, team), objects as assets, one open serviceOrder per case with the deadline on that order, views for overdue cases / due in a window from {today} to {today+30} / all open cases, start cards in the team scope, and a form that records a condition survey or site visit (findings, photos, signature, optional client confirmation signature, date, optional next due date) and updates the same open case. Also use when extending or auditing such a workspace. Keywords — Telesherpa ontology platform, MCP, AI agent, conservation, surveyor, case file, condition survey, heritage.
 version: "1.0"
 author: Telesherpa
 license: MIT

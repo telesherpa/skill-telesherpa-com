@@ -1,6 +1,6 @@
 ---
 name: granulatverlust-register
-description: Use when an agent must set up a plastic granulate loss register (Granulatverlust-Register) for a customer on Telesherpa under Regulation (EU) 2025/2365 — scopes for work and archive (archive read-only, optionally also locked for customer admins), the data model site → loss points → incidents → measures → training, capture forms with photos and weight differences (target/actual, weighings at delivery, transfer, filling), risk management plan and declaration of conformity as PDF, deadlines, reminders and export. Also use when auditing or extending such a register.
+description: Use when an agent must set up a plastic granulate loss register (Granulatverlust-Register) for a customer on Telesherpa under Regulation (EU) 2025/2365 — scopes for work and archive (archive read-only, optionally also locked for customer admins), the data model site → loss points → incidents → measures → training, capture forms with photos and weight differences (target/actual, weighings at delivery, transfer, filling), risk management plan and declaration of conformity as PDF, deadlines, reminders and export. Also use when auditing or extending such a register. Keywords — Telesherpa ontology platform, MCP, AI agent, plastic pellets, granulate loss, EU 2025/2365, compliance, environment, register.
 version: "1.1"
 author: Telesherpa
 license: MIT

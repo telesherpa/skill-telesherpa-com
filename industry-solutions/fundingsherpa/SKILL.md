@@ -1,6 +1,6 @@
 ---
 name: fundingsherpa
-description: Use when an agent answers funding questions from the Fundingsherpa catalogue (scope 91) or builds an application on it — 2.530 programmes, 1.151 calls and 19.885 conditions from the German Foerderdatenbank and the EU Funding & Tenders portal, the four object types, the near-miss method, the budgetScope honesty rule and what may not be claimed. Also use when auditing a funding answer for claims the data does not support.
+description: Use when an agent answers funding questions from the Fundingsherpa catalogue (scope 91) or builds an application on it — 2.530 programmes, 1.151 calls and 19.885 conditions from the German Foerderdatenbank and the EU Funding & Tenders portal, the four object types, the near-miss method, the budgetScope honesty rule and what may not be claimed. Also use when auditing a funding answer for claims the data does not support. Keywords — Telesherpa ontology platform, MCP, AI agent, funding, Foerderdatenbank, EU funding, grants, subsidies, matching.
 version: "1.0"
 author: Telesherpa
 license: MIT

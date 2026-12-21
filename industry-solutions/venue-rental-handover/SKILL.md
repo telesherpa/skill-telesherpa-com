@@ -1,6 +1,6 @@
 ---
 name: venue-rental-handover
-description: Use when an agent must set up clubhouse, community-hall or room rental with key and premises handover on Telesherpa — three scopes (master data, venue, team), buildings as venues, one open serviceOrder per booking with the handover and return dates on that order, views for upcoming handovers / overdue returns / open bookings / defects, start cards in the team scope, forms that record handover and return protocols (photos, signatures of both parties, inventory and key notes) and a form that reports a defect on the venue. Also use when extending or auditing such a workspace.
+description: Use when an agent must set up clubhouse, community-hall or room rental with key and premises handover on Telesherpa — three scopes (master data, venue, team), buildings as venues, one open serviceOrder per booking with the handover and return dates on that order, views for upcoming handovers / overdue returns / open bookings / defects, start cards in the team scope, forms that record handover and return protocols (photos, signatures of both parties, inventory and key notes) and a form that reports a defect on the venue. Also use when extending or auditing such a workspace. Keywords — Telesherpa ontology platform, MCP, AI agent, venue rental, clubhouse, community hall, key handover, bookings.
 version: "1.0"
 author: Telesherpa
 license: MIT

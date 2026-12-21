@@ -1,6 +1,6 @@
 ---
 name: maintenance-inspections
-description: Use when an agent must set up maintenance and inspection deadlines on Telesherpa — three scopes (master data, maintenance, team), assets with recurring serviceOrders as the source of truth for each due date, views for overdue / due in 30 days ({today} to {today+30}) / all open inspections (excluding defects) / defects, start cards in the team scope, a form that records an inspection (result, note, photos, signature, date, optional next due date) and updates the same open order, and a form that reports a defect on an asset. Also use when extending or auditing such a workspace.
+description: Use when an agent must set up maintenance and inspection deadlines on Telesherpa — three scopes (master data, maintenance, team), assets with recurring serviceOrders as the source of truth for each due date, views for overdue / due in 30 days ({today} to {today+30}) / all open inspections (excluding defects) / defects, start cards in the team scope, a form that records an inspection (result, note, photos, signature, date, optional next due date) and updates the same open order, and a form that reports a defect on an asset. Also use when extending or auditing such a workspace. Keywords — Telesherpa ontology platform, MCP, AI agent, maintenance, inspection, facility management, asset, deadlines, defects.
 version: "1.0"
 author: Telesherpa
 license: MIT

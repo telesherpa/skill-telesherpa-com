@@ -1,6 +1,6 @@
 ---
 name: userapps
-description: Use when a Telesherpa customer wants their own web UI (a user app) — a static single-file app that signs in with Telesherpa accounts, reads the customer's scopes and objects, and runs either on userapps.telesherpa.com/<slug>/ or on the customer's own server.
+description: Use when a Telesherpa customer wants their own web UI (a user app) — a static single-file app that signs in with Telesherpa accounts, reads the customer's scopes and objects, and runs either on userapps.telesherpa.com/<slug>/ or on the customer's own server. Keywords — Telesherpa user app, web UI, HTML, OAuth 2 PKCE, JSON API, MCP, Graph Explorer, ontology platform.
 version: 1.0.0
 author: Telesherpa
 license: MIT

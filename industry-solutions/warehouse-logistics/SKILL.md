@@ -1,6 +1,6 @@
 ---
 name: warehouse-logistics
-description: Use when an agent must set up warehouse logistics with QR labels on Telesherpa — three scopes (master data, warehouse, team), packages with quantity, lot and best-before, printed labels with their own codes, single-scan bind and rebind, Avery 3475 print sheets, and single-scan stock bookings (putaway, pick, relocate, count) that write a stockMovement and update package quantity. Also use when extending or auditing such a workspace.
+description: Use when an agent must set up warehouse logistics with QR labels on Telesherpa — three scopes (master data, warehouse, team), packages with quantity, lot and best-before, printed labels with their own codes, single-scan bind and rebind, Avery 3475 print sheets, and single-scan stock bookings (putaway, pick, relocate, count) that write a stockMovement and update package quantity. Also use when extending or auditing such a workspace. Keywords — Telesherpa ontology platform, MCP, AI agent, warehouse, logistics, QR labels, stock, inventory, putaway, picking.
 version: "1.0"
 author: Telesherpa
 license: MIT
