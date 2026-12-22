@@ -1,7 +1,7 @@
 ---
 name: customs-origin-service
 description: Use when an agent sets up or runs a recurring customs preferential-origin service on Telesherpa for a service provider (customs consultant, export advisor or small AI agency) — one working scope per client plus an optional read-only archive scope, objects for client, finished products, bill-of-materials positions, suppliers, supplier declarations and origin rules, a serviceOrder per review cycle with AI pre-check and named human sign-off, and expiry monitoring of long-term supplier declarations. Also use when extending or auditing such a workspace.
-version: "0.1"
+version: "1.0"
 author: Telesherpa
 license: MIT
 platforms: [linux, macos, windows]
