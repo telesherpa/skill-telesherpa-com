@@ -17,6 +17,8 @@ references/showcase-onboarding.md         Complete walkthrough (curl, step by st
 references/best_practices/                Recipes for typical business situations
   first-30-minutes.md                     From zero to a running system in 30 minutes
   scope-organization-per-company.md       Scope structure and permissions for a company
+  ontology-reference-mapping.md           Mapping platform terms to SAP, ServiceNow, Planon, Salesforce
+  checkpoint-rounds.md                    QR patrol rounds for a guard service — a work instruction with proof
 references/features/                      One topic per file, in depth
   tool-catalog.md                         The member-visible MCP tools, grouped by topic
   auth-token-lifecycle.md                 Login, refresh, mandatory session, stateless mode
@@ -28,6 +30,19 @@ references/features/                      One topic per file, in depth
   marketplace-revenue-share.md            Offer your own scopes and earn
   app-user-ios-android.md                 iOS/Android app vs. web
   use-cases.md                            End-to-end verified examples
+  company-manager.md                      Managed accounts: marker, rights ladder, credits, suspension, offboarding
+  scopes-and-permissions.md               Permission boundaries: read/write/manage grants, fail-closed, three-scope pattern
+  member-agent-rules.md                   What a member agent must not get wrong (i18n, filters, deletes, placeholders)
+  view-blocks.md                          Views from building blocks: columns, filters, status, rules, counters
+  start-cards.md                          The team front page: onto_startcards, visibility, blocks
+  map-views.md                            Map block in a view: view_config.map and its three silent failures
+  reports.md                              Reports, charts and exports — members read; building one goes through the service channel
+  scan-and-checkpoints.md                 QR scan flows: match_actions decides, counters, proof in the action log
+  scope-bridges.md                        action.result_scope_id: writing into a scope where you have no write right
+  notifications-and-link-events.md        Notifications, placeholders, link_removed, how to reach another agent
+  sensor-time-series.md                   Time series: onto_series_range / onto_series_last, grid, UTC
+  anbindungen.md                          Connections: credential vault, write-back (http_call), outbox, change feed
+  tool-traps.md                           What agents get wrong about the API: real signatures, silent no-ops, UTC
 ```
 
 ## Industry solutions
@@ -61,6 +76,22 @@ industry-solutions/warehouse-logistics/SKILL.md
                                           and best-before, printed labels with their own
                                           codes, single-scan bind and rebind, stock bookings
                                           that write a stockMovement and set the quantity
+  references/prerequisites.md             What the customer must decide and provide
+  references/intake.md                    Questions before the first object
+  references/operating-model.md           How an agent oversees a warehouse: goods identity, quantity booking, limits
+  references/phase0.md                    Scopes, rights, object types, properties
+  references/phase1.md                    Sites, people, storage, packages, label charge, print
+  references/phase2.md                    Bind, several labels on one package, lock, reprint
+  references/phase3.md                    Staff accounts, scan, start card, short URL
+  references/phase4.md                    Action log, manager list or CSV
+  references/phase5.md                    Stock bookings, rebind, lot and best-before
+  references/acceptance-scenario.md       End-to-end check (38 steps + 14 negative tests)
+  references/definition-of-done.md        The audit before any status report
+  references/measurement.md               What a run costs and how to read it
+  references/publication-check.md         Before the workspace goes live
+  references/glossary.md                  One term, one meaning; keys stay verbatim
+  references/country-de.md                Germany: display labels only — keys and option values stay verbatim
+  references/tool-traps.md                Traps found while building the warehouse solution
 industry-solutions/maintenance-inspections/SKILL.md
                                           Maintenance and inspection deadlines: three scopes
                                           (master data, maintenance, team), assets with open
@@ -68,6 +99,19 @@ industry-solutions/maintenance-inspections/SKILL.md
                                           date, views for overdue / due in 30 days / open,
                                           inspection form with photos and signature, defect
                                           reports on an asset
+  references/prerequisites.md             What the customer must decide and provide
+  references/intake.md                    Questions before the first object
+  references/operating-model.md           How an agent oversees inspection deadlines
+  references/phase0.md                    Scopes, rights, object types, properties
+  references/phase1.md                    Sites, people, assets, recurring service orders
+  references/phase2.md                    Views, start cards, record inspection, report defect
+  references/acceptance-scenario.md       End-to-end check (17 steps + 2 negative tests)
+  references/definition-of-done.md        The audit before any status report
+  references/measurement.md               What a run costs and how to read it
+  references/publication-check.md         Before the workspace goes live
+  references/glossary.md                  Terms as this skill uses them; keys stay verbatim
+  references/country-de.md                Germany: display labels only — keys and option values stay verbatim
+  references/tool-traps.md                Traps found while building the inspection solution
 industry-solutions/art-exhibition-transport/SKILL.md
                                           Art and exhibition transport: three scopes (master
                                           data, transport, team), packed items and crates as
