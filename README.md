@@ -157,6 +157,12 @@ industry-solutions/fundingsherpa/SKILL.md
                                           portal; near-miss matching of a project against the
                                           conditions, budgetScope honesty rule, and the claims the
                                           data does not support
+industry-solutions/recycled-plastic-food-contact-register/SKILL.md
+                                          Recycled plastic food-contact register under Regulation
+                                          (EU) 2026/2376: chained Declarations P/A/B/C, Union Register
+                                          RIN status checks, 1% (w/w) additive budget, 13 customs CN
+                                          codes and 9 polymer types as starter CSVs, goods-in gate,
+                                          5-year batch retention, 10-working-day authority export
 ```
 
 ## User apps
@@ -216,6 +222,12 @@ acceptance.
 is a populated product, not a template: search by subject, read the conditions, classify every
 one as met / not met / unknown, and answer as a matrix with the single change that would unlock
 each near miss.
+
+**Setting up a recycled plastic food-contact register under Regulation (EU) 2026/2376?** →
+`industry-solutions/recycled-plastic-food-contact-register/SKILL.md`. Chained Declarations P, A, B and C, RIN status
+checks against the EU register, the cumulative 1% additive budget, goods-in acceptance gating and
+the 10-working-day authority export — with ready starter CSVs for the 13 CN codes and 9 polymer
+types.
 
 **Building a granulate loss register under Regulation (EU) 2025/2365?** →
 `industry-solutions/granulatverlust-register/SKILL.md`. Work and archive scopes, sites down to

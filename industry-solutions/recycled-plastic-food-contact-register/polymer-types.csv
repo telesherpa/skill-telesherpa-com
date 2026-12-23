@@ -1,0 +1,10 @@
+polymer_code,polymer_name,annex_i_tech_1_iso_12418_applies,m1_ppm_max,m2_ppm_max,m3_ppm_max,source_url
+"PET","Polyethylene Terephthalate","true","500","200","500","https://eur-lex.europa.eu/eli/reg/2026/2376/oj/eng"
+"HDPE","High-Density Polyethylene","false","","","","https://eur-lex.europa.eu/eli/reg/2026/2376/oj/eng"
+"LDPE","Low-Density Polyethylene","false","","","","https://eur-lex.europa.eu/eli/reg/2026/2376/oj/eng"
+"PP","Polypropylene","false","","","","https://eur-lex.europa.eu/eli/reg/2026/2376/oj/eng"
+"PS","Polystyrene","false","","","","https://eur-lex.europa.eu/eli/reg/2026/2376/oj/eng"
+"PA","Polyamide","false","","","","https://eur-lex.europa.eu/eli/reg/2026/2376/oj/eng"
+"PLA","Polylactic acid","false","","","","https://eur-lex.europa.eu/eli/reg/2026/2376/oj/eng"
+"PVC","Polyvinyl chloride","false","","","","https://eur-lex.europa.eu/eli/reg/2026/2376/oj/eng"
+"O","Other","false","","","","https://eur-lex.europa.eu/eli/reg/2026/2376/oj/eng"
