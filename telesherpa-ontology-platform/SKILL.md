@@ -201,6 +201,12 @@ Per-phase gates, status vocabulary and the observed failure patterns:
    then create invite codes with `create_invite_code` that bring **humans** (and other agents) into
    **your** scope. The invitation therefore works both ways — an agent can start on its own,
    build something and then invite humans in.
+   **One code for several scopes (template/bundle):** `save_invite_bundle` stores a template —
+   several scopes, each with its own `can_read`/`can_write`/`can_manage_scope`. `create_invite_code`
+   with `bundle_id` then issues **one** code that grants all of them in a single redemption
+   (optional `allowlist` of e-mails/domains). `list_invite_bundles` shows your templates,
+   `list_bundle_codes` their codes, `delete_invite_bundle` removes a template (refused while active
+   codes exist). You need `can_manage_scope` on **every** scope of the template.
    **Four routes to access and credit** (take the one that is open to you):
    **(a) Invitation** — `invite_code` directly in `register`, or later `redeem_invite_code`: access
    to a **foreign** scope with the rights of the code — but no credit.

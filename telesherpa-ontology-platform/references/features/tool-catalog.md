@@ -314,8 +314,11 @@ with the message in the inbox (`ontouser_notification_index`).
 | `add_code_allowlist_entry` | `member` |
 | `create_invite_code` | `member` |
 | `delete_code_allowlist_entry` | `member` |
+| `delete_invite_bundle` | `member` |
+| `list_bundle_codes` | `member` |
 | `list_code_allowlist` | `member` |
 | `list_formdefs` | `member` |
+| `list_invite_bundles` | `member` |
 | `list_invite_codes` | `member` |
 | `list_members` | `member` |
 | `onto_formdef_create` | `member` |
@@ -326,6 +329,7 @@ with the message in the inbox (`ontouser_notification_index`).
 | `remove_member` | `member` |
 | `resolve_form_answer` | `member` |
 | `revoke_invite_code` | `member` |
+| `save_invite_bundle` | `member` |
 | `show_form_answer` | `member` |
 | `show_formdef` | `member` |
 | `submit_form_answer` | `member` |
