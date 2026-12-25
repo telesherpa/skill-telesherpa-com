@@ -163,6 +163,16 @@ industry-solutions/recycled-plastic-food-contact-register/SKILL.md
                                           RIN status checks, 1% (w/w) additive budget, 13 customs CN
                                           codes and 9 polymer types as starter CSVs, goods-in gate,
                                           5-year batch retention, 10-working-day authority export
+industry-solutions/pfas-firefighting-foam-management-plan/SKILL.md
+                                          PFAS firefighting foam register and management plan
+                                          under Regulation (EU) 2025/1988 (REACH Annex XVII
+                                          entry 82): sites and use categories with transition
+                                          deadlines, foam stock and batches, lab results against
+                                          the 1 mg/L limit and the 50 mg/L derogation, cleaning
+                                          and transition to fluorine-free foam, incidents and
+                                          waste, the five mandatory plan contents, annual
+                                          review, 15-year availability, labelling checks, two
+                                          starter CSVs
 ```
 
 ## User apps
@@ -228,6 +238,13 @@ each near miss.
 checks against the EU register, the cumulative 1% additive budget, goods-in acceptance gating and
 the 10-working-day authority export — with ready starter CSVs for the 13 CN codes and 9 polymer
 types.
+
+**Setting up a PFAS firefighting foam register and management plan under Regulation (EU) 2025/1988?** →
+`industry-solutions/pfas-firefighting-foam-management-plan/SKILL.md`. Sites and use categories
+with their transition deadlines, foam stock and batches, lab results against the 1 mg/L limit
+and the 50 mg/L derogation for fluorine-free foam, cleaning and transition, incidents and
+waste, the five mandatory plan contents, annual review and 15-year availability — with ready
+starter CSVs for the deadlines and the plan requirements.
 
 **Building a granulate loss register under Regulation (EU) 2025/2365?** →
 `industry-solutions/granulatverlust-register/SKILL.md`. Work and archive scopes, sites down to
