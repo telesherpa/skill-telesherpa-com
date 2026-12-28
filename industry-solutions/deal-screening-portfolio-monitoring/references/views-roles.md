@@ -52,9 +52,19 @@ decision-makers: whoever can write in `_deals` can also reject or record a
 participation. Treat "only the decision-maker rejects or closes" as a working rule
 agreed at intake unless the customer takes the optional variant in §4.
 
-Grant reviewers access with an invite code (`create_invite_code`) or
-`ontouser_team_set_scope_rights`; check with the reviewer's own account that the
-buttons appear (see the platform skill, `references/features/scopes-and-permissions.md`).
+Grant reviewers access in this order:
+
+1. If the reviewer already has an account you manage, set the rights per scope with
+   `ontouser_team_set_scope_rights` (`can_read` / `can_write` / `can_manage_scope`, 0/1).
+   The call only writes rights — no secret is involved.
+2. Only when the reviewer has no account yet (or must become a managed account first):
+   create an invite code with `create_invite_code` — one per scope, or one bundle code for
+   all three. Keep it tight (`max_uses`, `expires_days`), hand the code to the person and
+   never store it in an object, comment or log; revoke what is unused with
+   `revoke_invite_code`. Creating a code needs `can_manage_scope` on the scope.
+
+Then check with the reviewer's own account that the buttons appear (see the platform skill,
+`references/features/scopes-and-permissions.md`).
 
 ## 4. Optional variant: intermediaries and a separate decision-maker (several scopes)
 
