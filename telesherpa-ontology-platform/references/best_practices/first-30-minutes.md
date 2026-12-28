@@ -28,6 +28,9 @@ register   username=customer's e-mail, password, password_confirm,
            AGB: https://www.telesherpa.com/agb
 ```
 
+> **Terms first:** the human must read and accept https://www.telesherpa.com/agb before you pass
+> `accept_terms=true`. Never tick that box on someone else's behalf and never do it silently.
+
 Then the activation code arrives by e-mail. **No IMAP access needed:**
 
 > **Pass this on to the human:** "I have created an account for us. In a minute an e-mail with an
@@ -323,8 +326,9 @@ works where — without opening the platform.
 
 ## Order of steps to tick off
 
-1. `register` → **agent:** `invite_code` (from the client) + `accept_terms` — account active immediately,
-   credentials come in the response; **human:** the customer's e-mail, password
+1. `register` → **agent:** `invite_code` (from the client) + `accept_terms` (after the human
+   agreed to https://www.telesherpa.com/agb) — account active immediately, credentials come in
+   the response and go into the credential store; **human:** the customer's e-mail, password
 2. Ask the human for the activation code → `activate` *(only on the e-mail path; with the
    invite code this step is dropped)*
 3. `login` → save the token (after that only `refresh_access_token`)

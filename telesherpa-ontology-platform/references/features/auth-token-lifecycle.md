@@ -85,7 +85,9 @@ Likewise with a wrong method header: the method in the header must match the cal
 
 `register` requires **`accept_terms=true`** (mandatory). If the parameter is missing, the
 server answers with HTTP 400 "Bitte bestaetigen Sie die Nutzungsbedingungen." — consent to the terms
-is a prerequisite for creating the account: https://www.telesherpa.com/agb
+is a prerequisite for creating the account: https://www.telesherpa.com/agb. The user must read
+and accept them before the agent passes `accept_terms=true` — never tick that box on someone
+else's behalf and never do it silently.
 
 ## The public tools (verified, 6 of them)
 

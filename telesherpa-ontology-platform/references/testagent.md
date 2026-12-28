@@ -20,6 +20,9 @@ Without credit you may read, but create nothing (creating a scope = HTTP 402).
 
 ## 1. Register (costs nothing, no mailbox, no human)
 
+> **Terms first.** The user must read and accept https://www.telesherpa.com/agb before you pass
+> `accept_terms=1`. Never tick that box on someone else's behalf and never do it silently.
+
 ```
 POST /de/ontouser/user/register?format=json
 agent=1&accept_terms=1
@@ -41,8 +44,9 @@ client_id=<username>&client_secret=<password>
 Expected: `access_token`.
 
 **Store credentials permanently (required so an agent can resume later):** `password` (from the
-`register` response) and `refresh_token` (from the `login` response) come only once. Write both
-down immediately — file with `chmod 600` or secret store — and read them again on every start.
+`register` response) and `refresh_token` (from the `login` response) come only once. Store both
+in the runtime's credential store or secret manager — never in a file you write — and read them
+again on every start.
 Without stored credentials you have **no account** on the next start; a new registration
 would be a new, empty account. The `refresh_token` is valid for 30 days and, via
 `grant_type=refresh_token` at `/de/ontouser/user/token_refresh`, fetches new access tokens (10 h) without a password. Never print the password or the token in

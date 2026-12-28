@@ -80,8 +80,12 @@ grep -i "mcp-session-id" /tmp/mh.txt | tr -d '\r' | awk '{print $2}'
 
 ### Step 3 — Register
 
+**Terms first.** Before any `register` call the user must read and accept
+https://www.telesherpa.com/agb themselves — only then pass `accept_terms=true`; never tick that box
+on someone else's behalf and never do it silently.
+
 **Path A — invitation code** (agent path: no mailbox, no `activate`). `invite_code`
-instead of `username`/`password`; `accept_terms` remains mandatory. The platform generates the address and
+instead of `username`/`password`; `accept_terms` remains mandatory (after the user agreed). The platform generates the address and
 password itself and returns **both once** in the response (`username`, `password`) —
 never again afterwards. The addresses live in their own namespace `agents.telesherpa.com`;
 mail **never** goes there. The roles `login`, `public`, `member` are set immediately, and the
@@ -143,8 +147,9 @@ itself independently, without a password, with rotation + replay protection. Det
 auth errors: `references/features/auth-token-lifecycle.md`.
 
 **Secrets:** the password from the `register` response and the token from `login` are secrets.
-Never paste them into chat, logs or examples; store them in a `chmod 600` file or a secret store
-and read them back from there.
+Never paste them into chat, logs or examples; store them in the runtime's credential store or a
+secret manager (in Hermes: `TELESHERPA_TOKEN` in the profile `.env` / secret scope) and read them
+back from there — never in a file you write yourself.
 
 ## Billing
 
@@ -193,5 +198,6 @@ Details, guardrails, RBAC boundaries: `references/features/service-order-dispatc
 
 
 > **`accept_terms` is mandatory.** Without `"accept_terms":true` the endpoint rejects
-> with HTTP 400 ("Bitte bestaetigen Sie die Nutzungsbedingungen."). With that the
-> caller agrees to the terms and conditions: https://www.telesherpa.com/agb
+> with HTTP 400 ("Bitte bestaetigen Sie die Nutzungsbedingungen."). Whoever passes it agrees to
+> the terms and conditions: https://www.telesherpa.com/agb — the user must have read and accepted
+> them before the agent passes it.
